@@ -1,0 +1,70 @@
+=============================================================================
+GUÍA RÁPIDA: CÓMO PONER LAS IMÁGENES REALES DEL CETPRO LA LIBERTAD
+=============================================================================
+
+En Angular 21, cualquier imagen que guardes dentro de esta carpeta "public/"
+se sirve automáticamente en la web comenzando con "/" (sin escribir "public").
+
+Por ejemplo, si guardas una foto aquí:
+  public/imagenes/carreras/sistemas-electronicos.jpg
+En el código simplemente escribes:
+  '/imagenes/carreras/sistemas-electronicos.jpg'
+
+-----------------------------------------------------------------------------
+1. FOTOS DE LAS 10 CARRERAS / ESPECIALIDADES
+-----------------------------------------------------------------------------
+Guarda tus 10 fotos reales en la carpeta "public/imagenes/carreras/" con estos nombres:
+  - public/imagenes/carreras/sistemas-electronicos.jpg
+  - public/imagenes/carreras/plataformas-ti.jpg
+  - public/imagenes/carreras/peluqueria-barberia.jpg
+  - public/imagenes/carreras/cuidados-nino-adulto.jpg
+  - public/imagenes/carreras/cocina-gastronomia.jpg
+  - public/imagenes/carreras/confeccion-textil.jpg
+  - public/imagenes/carreras/estilismo.jpg
+  - public/imagenes/carreras/panaderia-pasteleria.jpg
+  - public/imagenes/carreras/pasteleria-fina.jpg
+  - public/imagenes/carreras/auxiliar-administrativo.jpg
+
+¿Dónde se cambia en el código?
+Entra a la carpeta de cada carrera en:
+  src/app/pages/carreras/especialidades/<nombre-carrera>/<nombre-carrera>.ts
+y en el campo "imagen:" reemplaza la URL por:
+  imagen: '/imagenes/carreras/sistemas-electronicos.jpg',
+
+-----------------------------------------------------------------------------
+2. LOGO OFICIAL DE LA INSTITUCIÓN
+-----------------------------------------------------------------------------
+Guarda tu logo en:
+  - public/imagenes/institucion/logo-cetpro.png
+
+¿Dónde se cambia en el código?
+En el archivo:
+  src/app/pages/matricula/matricula.ts
+Busca la constante INSTITUTIONAL_LOGO y cámbiala por:
+  export const INSTITUTIONAL_LOGO = '/imagenes/institucion/logo-cetpro.png';
+(Se actualizará automáticamente en el Header, Footer, Inicio, Nosotros y Carreras).
+
+-----------------------------------------------------------------------------
+3. FOTO DE PORTADA EN "INICIO" Y FOTO HISTÓRICA EN "NOSOTROS"
+-----------------------------------------------------------------------------
+Guarda tus fotos en:
+  - public/imagenes/institucion/portada-inicio.jpg
+  - public/imagenes/institucion/historia-nosotros.jpg
+
+¿Dónde se cambia en el código?
+  - En src/app/pages/inicio/inicio.html (línea ~89):
+    Cambia src="https://..." por src="/imagenes/institucion/portada-inicio.jpg"
+  - En src/app/pages/nosotros/nosotros.html (línea ~53):
+    Cambia src="https://..." por src="/imagenes/institucion/historia-nosotros.jpg"
+
+-----------------------------------------------------------------------------
+4. FOTOS DE LOS TALLERES EN "GALERÍA"
+-----------------------------------------------------------------------------
+Guarda tus fotos en:
+  - public/imagenes/galeria/taller-1.jpg (hasta taller-9.jpg)
+
+¿Dónde se cambia en el código?
+En el archivo:
+  src/app/pages/galeria/galeria.ts
+En el arreglo GALLERY_ITEMS cambia el campo "image:" de cada taller por:
+  image: '/imagenes/galeria/taller-1.jpg',

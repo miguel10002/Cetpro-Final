@@ -1,0 +1,15 @@
+# Privacidad y credenciales
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.angular/
+*.log
+backups/*.sql
+backups/*.enc

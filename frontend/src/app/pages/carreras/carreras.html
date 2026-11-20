@@ -1,0 +1,445 @@
+<div class="flex flex-col w-full bg-[#F7FAF8] text-[#123B37]">
+  <!-- HERO HEADER -->
+  <section class="relative w-full bg-[#07564F] text-white py-14 lg:py-20 overflow-hidden">
+    <div
+      class="absolute -top-28 -right-28 w-96 h-96 rounded-full bg-[#14877B]/30 blur-3xl pointer-events-none"
+    ></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-5">
+      <div class="inline-flex items-center gap-2.5">
+        <img
+          [src]="logo"
+          alt="Logotipo CETPRO La Libertad"
+          class="w-7 h-7 rounded-full object-cover border border-[#F4D93F]/70 bg-white"
+        />
+        <span class="text-xs font-bold text-[#FFF6BD] uppercase tracking-widest">
+          Oferta Formativa Oficial · CETPRO La Libertad Ayacucho
+        </span>
+      </div>
+
+      <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white [text-wrap:balance]">
+        Programas de Estudio Técnico-Productivos
+      </h1>
+      <p class="text-base sm:text-lg text-[#F7FAF8]/85 max-w-2xl mx-auto leading-relaxed">
+        Explora cada especialidad por nivel formativo y revisa su plan de módulos, carga horaria y campo laboral.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="pt-2 max-w-lg mx-auto">
+        <div class="relative">
+          <span
+            class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#123B37]/50"
+          >
+            search
+          </span>
+          <input
+            type="text"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="updateSearch($event)"
+            aria-label="Buscar programa de estudio"
+            placeholder="Buscar especialidad, taller o módulo..."
+            class="w-full h-12 pl-12 pr-11 rounded-xl bg-white text-[#123B37] text-sm focus:outline-none focus:ring-2 focus:ring-[#F4D93F] shadow-lg placeholder:text-[#123B37]/50"
+          />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              (click)="updateSearch('')"
+              aria-label="Limpiar búsqueda"
+              class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-[#123B37]/60 hover:text-[#07564F] cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-lg">close</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVEL SELECTOR & SINGLE-ROW ALTERNATING LIST -->
+  <section class="w-full py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Primary Level Selector (Auxiliar Técnico / Técnico) -->
+      <div class="flex flex-col items-center gap-4 mb-12">
+        <div
+          class="inline-flex flex-wrap items-center justify-center gap-2 p-2 rounded-2xl bg-white border border-[#123B37]/15 shadow-xs"
+          role="tablist"
+          aria-label="Clasificación por nivel formativo"
+        >
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="selectedLevel() === 'auxiliar-tecnico'"
+            (click)="setLevel('auxiliar-tecnico')"
+            class="px-6 py-3.5 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-2.5 whitespace-nowrap"
+            [class.bg-[#07564F]]="selectedLevel() === 'auxiliar-tecnico'"
+            [class.text-white]="selectedLevel() === 'auxiliar-tecnico'"
+            [class.shadow-sm]="selectedLevel() === 'auxiliar-tecnico'"
+            [class.text-[#123B37]]="selectedLevel() !== 'auxiliar-tecnico'"
+            [class.hover:bg-[#F7FAF8]]="selectedLevel() !== 'auxiliar-tecnico'"
+          >
+            <span class="material-symbols-outlined text-[20px]">construction</span>
+            <span>AUXILIAR TÉCNICO</span>
+            <span
+              class="text-xs font-semibold tabular-nums opacity-80"
+            >
+              ({{ auxiliarCount() }})
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="selectedLevel() === 'tecnico'"
+            (click)="setLevel('tecnico')"
+            class="px-6 py-3.5 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-2.5 whitespace-nowrap"
+            [class.bg-[#07564F]]="selectedLevel() === 'tecnico'"
+            [class.text-white]="selectedLevel() === 'tecnico'"
+            [class.shadow-sm]="selectedLevel() === 'tecnico'"
+            [class.text-[#123B37]]="selectedLevel() !== 'tecnico'"
+            [class.hover:bg-[#F7FAF8]]="selectedLevel() !== 'tecnico'"
+          >
+            <span class="material-symbols-outlined text-[20px]">workspace_premium</span>
+            <span>TÉCNICO</span>
+            <span
+              class="text-xs font-semibold tabular-nums opacity-80"
+            >
+              ({{ tecnicoCount() }})
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="selectedLevel() === 'todos'"
+            (click)="setLevel('todos')"
+            class="px-5 py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap"
+            [class.bg-[#FFF6BD]]="selectedLevel() === 'todos'"
+            [class.text-[#123B37]]="selectedLevel() === 'todos'"
+            [class.text-[#123B37]/75]="selectedLevel() !== 'todos'"
+            [class.hover:bg-[#F7FAF8]]="selectedLevel() !== 'todos'"
+          >
+            <span>Todos los Programas</span>
+            <span class="text-xs tabular-nums">({{ allCareers.length }})</span>
+          </button>
+        </div>
+
+        @if (!hasClassifiedCareers()) {
+          <p class="text-xs sm:text-sm text-[#123B37]/75 text-center max-w-2xl leading-relaxed">
+            La clasificación oficial entre <strong>Auxiliar Técnico</strong> y <strong>Técnico</strong> se encuentra pendiente de confirmación académica y puede editarse directamente en
+            <code class="px-1.5 py-0.5 rounded bg-white border border-[#123B37]/15 text-[#07564F] font-mono text-xs">CAREER_ACADEMIC_LEVEL_CONFIG</code>.
+          </p>
+        }
+      </div>
+
+      <!-- Empty / Pending Classification State -->
+      @if (filteredCareers().length === 0) {
+        <div
+          class="bg-white rounded-3xl p-10 sm:p-12 text-center max-w-xl mx-auto shadow-xs border border-[#123B37]/10 space-y-4"
+        >
+          <div
+            class="w-14 h-14 rounded-2xl bg-[#FFF6BD] text-[#07564F] flex items-center justify-center mx-auto"
+          >
+            <span class="material-symbols-outlined text-3xl">
+              {{ searchQuery() ? 'search_off' : 'tune' }}
+            </span>
+          </div>
+
+          @if (searchQuery()) {
+            <h2 class="font-heading text-xl font-bold text-[#07564F]">
+              No se encontraron programas con "{{ searchQuery() }}"
+            </h2>
+            <p class="text-sm text-[#123B37]/80 leading-relaxed">
+              Prueba con otro término o revisa el listado completo de especialidades disponibles.
+            </p>
+          } @else {
+            <h2 class="font-heading text-xl font-bold text-[#07564F]">
+              Programas de {{ selectedLevel() === 'auxiliar-tecnico' ? 'Auxiliar Técnico' : 'Técnico' }} pendientes de asignar
+            </h2>
+            <p class="text-sm text-[#123B37]/80 leading-relaxed">
+              Los datos actuales del sistema aún no tienen asignado el nivel formativo para esta categoría. Puedes editar la configuración en
+              <code class="px-1.5 py-0.5 rounded bg-[#F7FAF8] border border-[#123B37]/15 text-xs">carreras.data.ts</code>
+              o explorar las 10 especialidades vigentes.
+            </p>
+          }
+
+          <div class="pt-2">
+            <button
+              type="button"
+              (click)="resetFilters()"
+              class="px-6 py-3 rounded-xl bg-[#07564F] hover:bg-[#14877B] text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              Ver los {{ allCareers.length }} programas vigentes
+            </button>
+          </div>
+        </div>
+      } @else {
+        <!-- ONE CAREER PER ROW · COMPACT ALTERNATING HORIZONTAL COMPOSITION -->
+        <div class="flex flex-col gap-6 lg:gap-7">
+          @for (career of filteredCareers(); track career.id; let idx = $index) {
+            <article
+              class="reveal-section group bg-white rounded-2xl overflow-hidden border border-[#123B37]/10 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col items-stretch lg:min-h-[390px]"
+              [class.lg:flex-row]="idx % 2 === 0"
+              [class.lg:flex-row-reverse]="idx % 2 !== 0"
+            >
+              <!-- Image Column (Mobile always top; Desktop alternates 42% left on even, 42% right on odd) -->
+              <div
+                (click)="openCareerModal(career)"
+                class="w-full h-56 sm:h-64 lg:h-auto lg:w-[42%] shrink-0 relative bg-[#07564F]/10 overflow-hidden cursor-pointer"
+              >
+                @if (!failedImages()[career.id]) {
+                  <img
+                    [src]="career.imagen"
+                    [alt]="'Taller de la carrera ' + career.nombre"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    (error)="markImageFailed(career.id)"
+                    class="w-full h-full lg:absolute lg:inset-0 object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                } @else {
+                  <div
+                    class="w-full h-full lg:absolute lg:inset-0 bg-gradient-to-br from-[#07564F] to-[#14877B] flex flex-col items-center justify-center text-white/80 p-6"
+                  >
+                    <span class="material-symbols-outlined text-5xl mb-2">{{ career.materialIcon }}</span>
+                    <span class="text-sm font-semibold text-center">{{ career.nombre }}</span>
+                  </div>
+                }
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-[#042d29]/45 via-transparent to-transparent pointer-events-none"
+                ></div>
+                <span
+                  class="absolute top-4 left-4 px-3 py-1 rounded-lg bg-white/95 text-[#07564F] text-xs font-bold shadow-sm tabular-nums"
+                >
+                  Programa {{ career.numero < 10 ? '0' + career.numero : career.numero }}
+                </span>
+              </div>
+
+              <!-- Information Column (Mobile always bottom; Desktop alternates 58% right on even, 58% left on odd) -->
+              <div
+                class="w-full lg:w-[58%] p-6 lg:px-7 lg:py-6 flex flex-col justify-between gap-3.5"
+              >
+                <div class="space-y-2.5">
+                  <!-- Clean Unboxed Metadata -->
+                  <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-[#14877B]">
+                    <span>{{ career.nivelFormativoLabel }}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="text-[#07564F]">{{ career.badge }}</span>
+                  </div>
+
+                  <h2
+                    (click)="openCareerModal(career)"
+                    class="font-heading text-2xl lg:text-[26px] font-bold text-[#123B37] group-hover:text-[#07564F] transition-colors leading-snug cursor-pointer"
+                  >
+                    {{ career.nombre }}
+                  </h2>
+
+                  <p class="text-[14px] sm:text-[15px] text-[#123B37]/80 leading-relaxed">
+                    {{ career.summary }}
+                  </p>
+
+                  <!-- Divider & Key Academic Indicators -->
+                  <div class="border-t border-[#123B37]/10 pt-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      @if (career.horas) {
+                        <div>
+                          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#14877B] block leading-tight">
+                            Duración / Horas
+                          </span>
+                          <span class="text-sm font-bold text-[#123B37] tabular-nums">
+                            {{ career.duracion ? career.duracion + ' · ' : '' }}{{ career.horas }}
+                          </span>
+                        </div>
+                      }
+
+                      @if (career.cupoTotal > 0) {
+                        <div>
+                          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#14877B] block leading-tight">
+                            Vacantes
+                          </span>
+                          <span class="text-sm font-bold text-[#123B37] tabular-nums">
+                            {{ career.cupoTotal }} cupos
+                          </span>
+                        </div>
+                      }
+
+                      @if (career.certificacion) {
+                        <div>
+                          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#14877B] block leading-tight">
+                            Certificación
+                          </span>
+                          <span class="text-sm font-bold text-[#123B37]">
+                            {{ career.certificacion }}
+                          </span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Key Modules Preview -->
+                  <div class="space-y-1.5 pt-0.5">
+                    <span class="text-[11px] font-bold text-[#07564F] uppercase tracking-wider block">
+                      Competencias destacadas
+                    </span>
+                    <ul class="space-y-1">
+                      @for (mod of career.modules.slice(0, 3); track $index) {
+                        <li class="flex items-start gap-2 text-[13px] sm:text-sm text-[#123B37]/85 leading-snug">
+                          <span class="material-symbols-outlined text-[16px] text-[#14877B] shrink-0 mt-0.5">
+                            check_circle
+                          </span>
+                          <span>{{ mod }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-3.5 border-t border-[#123B37]/10 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    (click)="openCareerModal(career)"
+                    class="h-[42px] px-4 rounded-xl bg-[#F7FAF8] hover:bg-[#FFF6BD]/70 text-[#07564F] border border-[#07564F]/20 text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">menu_book</span>
+                    <span>Ver Plan de Estudios</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="handleEnrollCareer(career.nombre)"
+                    class="h-[42px] px-5 rounded-xl bg-[#07564F] hover:bg-[#14877B] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs whitespace-nowrap"
+                  >
+                    <span>Matricularme</span>
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- DETAILED CAREER MODAL -->
+  @if (activeCareer(); as career) {
+    <div
+      (click)="closeCareerModal()"
+      class="fixed inset-0 z-50 bg-[#042d29]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Plan de estudios de ' + career.nombre"
+    >
+      <div
+        (click)="$event.stopPropagation()"
+        class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#123B37]/15"
+      >
+        <div class="relative aspect-[21/9] sm:aspect-[3/1] w-full bg-[#07564F] overflow-hidden">
+          <img
+            [alt]="career.nombre"
+            class="w-full h-full object-cover opacity-65"
+            [src]="career.imagen"
+            referrerpolicy="no-referrer"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#042d29]/85 via-[#042d29]/30 to-transparent"></div>
+          <button
+            type="button"
+            (click)="closeCareerModal()"
+            aria-label="Cerrar ventana"
+            class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+          <div class="absolute bottom-4 left-6 right-6 text-white">
+            <span class="text-xs font-bold text-[#F4D93F] block mb-1">
+              {{ career.nivelFormativoLabel }} · {{ career.badge }}
+            </span>
+            <h2 class="font-heading text-xl sm:text-2xl font-bold">{{ career.nombre }}</h2>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6 text-sm text-[#123B37]">
+          <div
+            class="grid grid-cols-3 gap-3 bg-[#F7FAF8] p-4 rounded-2xl text-center border border-[#123B37]/10"
+          >
+            <div>
+              <span class="text-[11px] text-[#14877B] uppercase font-bold block">Horas</span>
+              <span class="font-bold text-[#07564F] text-base tabular-nums">{{ career.horas }}</span>
+            </div>
+            <div class="border-x border-[#123B37]/15">
+              <span class="text-[11px] text-[#14877B] uppercase font-bold block">Modalidad</span>
+              <span class="font-bold text-[#07564F] text-base">Presencial</span>
+            </div>
+            <div>
+              <span class="text-[11px] text-[#14877B] uppercase font-bold block">Vacantes</span>
+              <span class="font-bold text-[#07564F] text-base tabular-nums">{{ career.cupoTotal }} cupos</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-[#14877B] uppercase tracking-wider">
+              Descripción del Programa
+            </h4>
+            <p class="text-[#123B37]/85 leading-relaxed">{{ career.summary }}</p>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-[#14877B] uppercase tracking-wider">
+              Plan de Competencias y Módulos
+            </h4>
+            <div class="space-y-2">
+              @for (mod of career.modules; track $index) {
+                <div
+                  class="flex items-start gap-3 p-3 rounded-xl bg-[#F7FAF8] border border-[#123B37]/10"
+                >
+                  <span
+                    class="w-6 h-6 rounded-full bg-[#07564F] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 tabular-nums"
+                  >
+                    {{ $index + 1 }}
+                  </span>
+                  <span class="text-xs sm:text-sm text-[#123B37] leading-snug">{{ mod }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FFF6BD]/45 border border-[#F4D93F]/60 space-y-1">
+            <div class="flex items-center gap-2 text-[#07564F] font-bold text-xs uppercase">
+              <span class="material-symbols-outlined text-base">work</span>
+              <span>Campo Laboral y Emprendimiento</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#123B37]/85 leading-relaxed">{{ career.laboral }}</p>
+          </div>
+
+          <div
+            class="pt-4 border-t border-[#123B37]/10 flex flex-col sm:flex-row items-center justify-between gap-4"
+          >
+            <button
+              type="button"
+              (click)="goToEspecialidadPage(career)"
+              class="text-xs font-bold text-[#07564F] hover:text-[#14877B] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <span>Ver página completa de especialidad</span>
+              <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            </button>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                (click)="closeCareerModal()"
+                class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[#123B37]/20 text-xs font-bold text-[#123B37] hover:bg-[#F7FAF8] cursor-pointer"
+              >
+                Volver al Catálogo
+              </button>
+              <button
+                type="button"
+                (click)="handleEnrollCareer(career.nombre)"
+                class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#07564F] hover:bg-[#14877B] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              >
+                <span>Matricularme Ahora</span>
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

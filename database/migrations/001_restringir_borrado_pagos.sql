@@ -1,0 +1,5 @@
+-- REVISAR en copia de la BD antes de ejecutar. Nombre de FK puede variar.
+-- SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+-- WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pagos_caja' AND COLUMN_NAME = 'matricula_id';
+-- ALTER TABLE pagos_caja DROP FOREIGN KEY <nombre_fk>;
+-- ALTER TABLE pagos_caja ADD CONSTRAINT fk_pago_matricula FOREIGN KEY (matricula_id) REFERENCES matriculas(id) ON DELETE RESTRICT;

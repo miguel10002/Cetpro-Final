@@ -1,0 +1,1199 @@
+<!-- Vista del Tab 1: Matrículas (Tailwind CSS) -->
+@if (!modalsOnly()) {
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full mb-4">
+  <div
+    class="bg-white p-4 rounded-2xl shadow-xs border border-[#bec9c5]/30 flex flex-wrap items-center justify-between gap-3 text-xs"
+  >
+    <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+      <div class="relative w-full">
+        <span
+          class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base"
+        >
+          search
+        </span>
+        <input
+          type="text"
+          [ngModel]="svc.searchTerm()"
+          (ngModelChange)="svc.searchTerm.set($event)"
+          placeholder="Buscar por Código (MAT-2026-...), Estudiante, DNI o Módulo..."
+          class="w-full h-10 pl-9 pr-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+        />
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <select
+        [ngModel]="svc.filterCareer()"
+        (ngModelChange)="svc.filterCareer.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todas las Carreras ({{ careerCountsForSelect().total }})</option>
+        @for (c of careerCountsForSelect().counts; track c.id) {
+          <option [value]="c.nombre">{{ c.nombre }} ({{ c.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterModulo()"
+        (ngModelChange)="svc.filterModulo.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todos los Módulos ({{ moduloCountsForSelect().total }})</option>
+        @for (mod of moduloCountsForSelect().counts; track mod.nombre) {
+          <option [value]="mod.nombre">{{ mod.nombre }} ({{ mod.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterTurno()"
+        (ngModelChange)="svc.filterTurno.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todos los Turnos ({{ turnoCountsForSelect().total }})</option>
+        @for (t of turnoCountsForSelect().counts; track t.nombre) {
+          <option [value]="t.nombre">{{ t.nombre }} ({{ t.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterPeriodo()"
+        (ngModelChange)="svc.filterPeriodo.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todos los Periodos ({{ periodoCountsForSelect().total }})</option>
+        @for (p of periodoCountsForSelect().counts; track p.codigo) {
+          <option [value]="p.codigo">{{ p.codigo }} ({{ p.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterStatus()"
+        (ngModelChange)="svc.filterStatus.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todos los Estados</option>
+        <option value="PAGADO">Pagado (100%)</option>
+        <option value="PARCIAL">Pago parcial (50%)</option>
+        <option value="PENDIENTE">Pendiente de pago</option>
+        <option value="VENCIDA">Plazo vencido (&gt; 5 días)</option>
+      </select>
+
+      @if (
+        svc.searchTerm() ||
+        svc.filterCareer() !== 'all' ||
+        svc.filterModulo() !== 'all' ||
+        svc.filterTurno() !== 'all' ||
+        svc.filterPeriodo() !== 'all' ||
+        svc.filterStatus() !== 'all'
+      ) {
+        <button
+          type="button"
+          (click)="svc.clearFilters()"
+          class="px-3 py-2 text-xs text-red-600 hover:underline font-semibold cursor-pointer"
+        >
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
+  <div class="bg-white rounded-2xl shadow-xs border border-[#bec9c5]/30 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr
+            class="bg-[#f2f8f6] border-b border-[#bec9c5]/30 text-[#00433b] font-bold uppercase tracking-wider"
+          >
+            <th class="py-3.5 px-4">Código</th>
+            <th class="py-3.5 px-4">Estudiante</th>
+            <th class="py-3.5 px-4">DNI</th>
+            <th class="py-3.5 px-4">Carrera / Módulo</th>
+            <th class="py-3.5 px-4">Turno</th>
+            <th class="py-3.5 px-4">Pago (S/ {{ costoModulo.toFixed(2) }})</th>
+            <th class="py-3.5 px-4">Estado</th>
+            <th class="py-3.5 px-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#bec9c5]/20">
+          @if (filteredMatriculas().length === 0) {
+            <tr>
+              <td colspan="8" class="py-12 text-center text-gray-500">
+                No se encontraron registros con los criterios seleccionados.
+              </td>
+            </tr>
+          } @else {
+            @for (m of filteredMatriculas(); track m.id) {
+              @let infoPlazo = getPlazoInfo(m);
+              @let fullPaid = isFullPaid(m);
+              @let partialPaid = isPartialPaid(m);
+              @let montoPagado = getMontoPagado(m);
+              @let saldo = getSaldo(m);
+              <tr class="hover:bg-[#ebfdf9]/60 transition-colors">
+                <td class="py-3.5 px-4 font-mono font-bold text-[#00433b]">
+                  <div>{{ m.id }}</div>
+                  @if (m.reciboCaja) {
+                    <span class="text-[10px] text-emerald-700 font-semibold block">
+                      {{ m.reciboCaja }}
+                    </span>
+                  }
+                </td>
+
+                <td class="py-3.5 px-4 font-semibold text-[#0e1e1c]">
+                  <button
+                    type="button"
+                    (click)="svc.studentHistoryDni.set(m.dni)"
+                    class="hover:text-[#00433b] hover:underline text-left cursor-pointer"
+                    title="Ver historial modular completo del estudiante"
+                  >
+                    {{ m.nombre }}
+                  </button>
+                </td>
+
+                <td class="py-3.5 px-4 font-mono text-[#3f4946]">
+                  <button
+                    type="button"
+                    (click)="svc.studentHistoryDni.set(m.dni)"
+                    class="bg-[#ebfdf9] hover:bg-[#cefaee] px-2 py-0.5 rounded-md text-[#00433b] font-bold transition cursor-pointer"
+                  >
+                    {{ m.dni }}
+                  </button>
+                </td>
+
+                <td class="py-3.5 px-4 text-[#3f4946] max-w-[210px]">
+                  <div class="truncate font-semibold text-[#0e1e1c]" [title]="m.carrera">
+                    {{ m.carrera }}
+                  </div>
+                  <span
+                    class="px-2 py-0.5 rounded-md bg-[#cefaee] text-[#00433b] font-bold text-[10px] inline-block mt-0.5"
+                  >
+                    {{ m.modulo || 'Módulo ' + (m.moduloNumero || 1) }}
+                  </span>
+                </td>
+
+                <td class="py-3.5 px-4 text-[#3f4946] font-medium">{{ getTurno(m.turno) }}</td>
+
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-[#00433b]">
+                    S/ {{ montoPagado.toFixed(2) }}
+                    <span class="text-[10px] text-slate-400">/ {{ costoModulo.toFixed(2) }}</span>
+                  </div>
+                  @if (saldo > 0) {
+                    <span class="text-[10px] text-amber-700 font-semibold block">
+                      Saldo: S/ {{ saldo.toFixed(2) }}
+                    </span>
+                  } @else {
+                    <span class="text-[10px] text-emerald-700 font-semibold block">
+                      100% Cancelado
+                    </span>
+                  }
+                </td>
+
+                <td class="py-3.5 px-4">
+                  @if (fullPaid) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#15803d]"></span>
+                      Pagado (100%)
+                    </span>
+                  } @else if (partialPaid) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-sky-700"></span>
+                      Pago parcial (50%)
+                    </span>
+                  } @else if (infoPlazo.estaVencida) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-rose-700"></span>
+                      Vencida (Plazo 5d)
+                    </span>
+                  } @else {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fef9c3] text-[#a16207] border border-[#fef08a]"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#a16207]"></span>
+                      Pendiente de pago
+                    </span>
+                  }
+                </td>
+
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1 justify-end flex-wrap">
+                    @if (!fullPaid) {
+                      <button
+                        type="button"
+                        (click)="openPayment(m)"
+                        class="px-2.5 py-1.5 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-bold text-[11px] flex items-center gap-1 transition cursor-pointer shadow-xs"
+                        title="Registrar pago presencial en caja (50%, 100% o Saldo)"
+                      >
+                        <span class="material-symbols-outlined text-xs">payments</span>
+                        <span>{{ partialPaid ? 'Completar 50%' : 'Registrar pago' }}</span>
+                      </button>
+                    }
+
+                    @if (fullPaid || partialPaid) {
+                      <button
+                        type="button"
+                        (click)="downloadBoucher(m)"
+                        class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] flex items-center gap-1 transition cursor-pointer"
+                        title="Descargar Boucher / Comprobante de Pago en PDF"
+                      >
+                        <span class="material-symbols-outlined text-xs">receipt_long</span>
+                        <span>Boucher</span>
+                      </button>
+                    }
+
+                    <button
+                      type="button"
+                      (click)="openViewRecord(m)"
+                      class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                      title="Ver detalle completo"
+                    >
+                      <span class="material-symbols-outlined text-base">visibility</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="openEditRecord(m)"
+                      class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                      title="Editar matrícula"
+                    >
+                      <span class="material-symbols-outlined text-base">edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="openDeleteRecord(m)"
+                      class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition cursor-pointer"
+                      title="Marcar como eliminado (conserva historial en Retirados y Eliminados)"
+                    >
+                      <span class="material-symbols-outlined text-base">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="py-3.5 px-4 bg-[#f8fcfb] border-t border-[#bec9c5]/30 flex flex-col sm:flex-row items-center justify-between text-xs text-[#3f4946] gap-2"
+    >
+      <span>Mostrando {{ filteredMatriculas().length }} registros en esta vista</span>
+      <span class="font-semibold text-[#00433b]">
+        CETPRO La Libertad - Sede Central Jr. Alto Perú 285, Ayacucho
+      </span>
+    </div>
+  </div>
+</section>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 3: VER EXPEDIENTE DE MATRÍCULA                                      -->
+<!-- ========================================================================= -->
+@if (svc.viewingRecord(); as viewRec) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.viewingRecord.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+            Expediente Académico Oficial
+          </span>
+          <h3 class="text-base font-extrabold">{{ viewRec.id }}</h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.viewingRecord.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+          <div>
+            <span class="text-[#3f4946] block">Estudiante:</span>
+            <span class="font-bold text-[#0e1e1c] text-sm">{{ viewRec.nombre }}</span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">Documento DNI:</span>
+            <span class="font-mono font-bold text-[#0e1e1c] text-sm">{{ viewRec.dni }}</span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">Celular:</span>
+            <span class="font-semibold text-[#0e1e1c]">{{ viewRec.telefono }}</span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">Correo:</span>
+            <span class="font-semibold text-[#0e1e1c] break-all">{{ viewRec.email }}</span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-[#bec9c5]/30">
+            <span class="text-[#3f4946] block">Especialidad Técnica:</span>
+            <span class="font-extrabold text-[#00433b] text-sm">{{ viewRec.carrera }}</span>
+          </div>
+          <div class="col-span-2">
+            <span class="text-[#3f4946] block">Módulo Formativo:</span>
+            <span class="font-bold text-[#543d00] bg-[#ffdf9e]/60 px-2 py-0.5 rounded inline-block mt-0.5">
+              {{ viewRec.modulo || 'Módulo 1' }}
+            </span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">Turno Oficial:</span>
+            <span class="font-bold text-[#0e1e1c]">{{ viewRec.turno }}</span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">Modalidad:</span>
+            <span class="font-bold text-[#00433b]">{{ viewRec.tipo }}</span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">Fecha de Registro:</span>
+            <span class="font-semibold text-[#0e1e1c]">
+              {{ viewRec.fechaHoraInicio || viewRec.fecha }}
+            </span>
+          </div>
+          <div>
+            <span class="text-[#3f4946] block">
+              Fecha Límite ({{ getPlazoInfo(viewRec).diasPlazo }} días):
+            </span>
+            <span class="font-bold text-[#8c6400]">
+              {{ viewRec.fechaLimiteMatricula || getPlazoInfo(viewRec).diasPlazo + ' días calendario' }}
+            </span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-[#bec9c5]/30 flex items-center justify-between">
+            <div>
+              <span class="text-[#3f4946] block">Estado de Pago y Matrícula:</span>
+              <span class="font-extrabold text-[#00433b]">
+                {{ viewRec.estado }} • {{ viewRec.estadoMatricula || 'VERIFICADO' }}
+              </span>
+              <span class="text-[11px] text-[#3f4946] block mt-0.5">
+                Modalidad de Caja: <strong class="text-[#00433b]">{{ getModalidadCaja(viewRec) }}</strong>
+              </span>
+            </div>
+            <div class="text-right">
+              <span class="text-[#3f4946] block">Abonado / Total:</span>
+              <span class="font-extrabold text-emerald-700 text-sm">
+                S/
+                {{
+                  (
+                    viewRec.montoPagado ??
+                    (viewRec.estado === 'PAGADO' ? costoModulo : 0)
+                  ).toFixed(2)
+                }}
+                / S/ {{ costoModulo.toFixed(2) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
+          @if (viewRec.estado === 'PAGADO' || viewRec.estado === 'PAGO PARCIAL') {
+            <button
+              type="button"
+              (click)="downloadBoucherPdf(viewRec)"
+              class="px-3.5 py-2 rounded-lg font-bold bg-emerald-700 text-white hover:bg-emerald-800 flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-base">receipt_long</span>
+              Boucher PDF
+            </button>
+          }
+          <button
+            type="button"
+            (click)="downloadMatriculaPdf(viewRec)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#ffdf9e] text-[#281b00] hover:bg-[#ffc641] flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+            Ficha Matrícula PDF
+          </button>
+          <button
+            type="button"
+            (click)="svc.viewingRecord.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] hover:bg-[#dfeae7] cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 4: EDITAR MATRÍCULA (TODOS LOS DATOS COMPLETOS)                     -->
+<!-- ========================================================================= -->
+@if (svc.editingRecord(); as editRec) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.editingRecord.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+            Edición Integral de Expediente y Matrícula
+          </span>
+          <h3 class="text-base font-extrabold">Editar Registro {{ editRec.id }}</h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.editingRecord.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form
+        (submit)="handleSaveEdit($event)"
+        class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs"
+      >
+        <!-- 1. Datos Personales -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">person</span>
+            1. Datos Personales del Estudiante
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Tipo de Documento</label>
+              <select
+                [ngModel]="editRec.tipoDocumento || 'DNI'"
+                (ngModelChange)="updateEditingField('tipoDocumento', $event)"
+                name="editTipoDoc"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="DNI">DNI (8 dígitos)</option>
+                <option value="Carnet de Extranjería">Carnet de Extranjería</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">N° Documento (DNI) *</label>
+              <input
+                type="text"
+                maxlength="12"
+                [ngModel]="editRec.dni"
+                (ngModelChange)="updateEditingField('dni', $event)"
+                name="editDni"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono font-bold"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Fecha de Nacimiento</label>
+              <input
+                type="date"
+                [ngModel]="editRec.fechaNacimiento || '2001-05-14'"
+                (ngModelChange)="updateEditingField('fechaNacimiento', $event)"
+                name="editFechaNac"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Apellido Paterno</label>
+              <input
+                type="text"
+                [ngModel]="editRec.apellidoPaterno || ''"
+                (ngModelChange)="updateEditingField('apellidoPaterno', $event)"
+                name="editApePat"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Apellido Materno</label>
+              <input
+                type="text"
+                [ngModel]="editRec.apellidoMaterno || ''"
+                (ngModelChange)="updateEditingField('apellidoMaterno', $event)"
+                name="editApeMat"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Nombres Completos</label>
+              <input
+                type="text"
+                [ngModel]="editRec.nombresCompletos || ''"
+                (ngModelChange)="updateEditingField('nombresCompletos', $event)"
+                name="editNombresComp"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Nombre Completo Registrado en Padrón *
+              </label>
+              <input
+                type="text"
+                [ngModel]="editRec.nombre"
+                (ngModelChange)="updateEditingField('nombre', $event)"
+                name="editNombre"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Edad</label>
+              <input
+                type="number"
+                min="14"
+                max="99"
+                [ngModel]="editRec.edad || 24"
+                (ngModelChange)="updateEditingField('edad', +$event)"
+                name="editEdad"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Sexo / Género</label>
+              <select
+                [ngModel]="editRec.sexo || 'Masculino'"
+                (ngModelChange)="updateEditingField('sexo', $event)"
+                name="editSexo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Estado Civil</label>
+              <select
+                [ngModel]="editRec.estadoCivil || 'Soltero(a)'"
+                (ngModelChange)="updateEditingField('estadoCivil', $event)"
+                name="editEstadoCivil"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Soltero(a)">Soltero(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="Conviviente">Conviviente</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viudo(a)">Viudo(a)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Grado de Instrucción *</label>
+              <select
+                [ngModel]="editRec.gradoInstruccion || 'Secundaria Completa'"
+                (ngModelChange)="updateEditingField('gradoInstruccion', $event)"
+                name="editGrado"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Secundaria Completa">Secundaria Completa</option>
+                <option value="Secundaria Incompleta">Secundaria Incompleta</option>
+                <option value="Primaria Completa">Primaria Completa</option>
+                <option value="Superior Técnica Incompleta">Superior Técnica Incompleta</option>
+                <option value="Superior Técnica Completa">Superior Técnica Completa</option>
+                <option value="Superior Universitaria Incompleta">Superior Universitaria Incompleta</option>
+                <option value="Superior Universitaria Completa">Superior Universitaria Completa</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Contacto y Ubicación -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">contact_phone</span>
+            2. Contacto y Ubicación Domiciliaria
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Teléfono / Celular *</label>
+              <input
+                type="text"
+                maxlength="9"
+                [ngModel]="editRec.telefono"
+                (ngModelChange)="updateEditingField('telefono', $event)"
+                name="editTelefono"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Correo Electrónico</label>
+              <input
+                type="email"
+                [ngModel]="editRec.email"
+                (ngModelChange)="updateEditingField('email', $event)"
+                name="editEmail"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Dirección / Domicilio Actual</label>
+              <input
+                type="text"
+                [ngModel]="editRec.domicilio || ''"
+                (ngModelChange)="updateEditingField('domicilio', $event)"
+                name="editDomicilio"
+                placeholder="Jr. / Av. / Calle..."
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Departamento / Región</label>
+              <input
+                type="text"
+                [ngModel]="editRec.region || 'Ayacucho'"
+                (ngModelChange)="updateEditingField('region', $event)"
+                name="editRegion"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Provincia</label>
+              <input
+                type="text"
+                [ngModel]="editRec.provincia || 'Huamanga'"
+                (ngModelChange)="updateEditingField('provincia', $event)"
+                name="editProvincia"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Distrito</label>
+              <input
+                type="text"
+                [ngModel]="editRec.distrito || 'Huamanga'"
+                (ngModelChange)="updateEditingField('distrito', $event)"
+                name="editDistrito"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Datos Académicos y de Tesorería -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">school</span>
+            3. Datos Académicos y Estado de Pago en Caja
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Especialidad Técnica (10 Carreras)
+              </label>
+              <select
+                [ngModel]="editRec.carrera"
+                (ngModelChange)="updateEditingField('carrera', $event)"
+                name="editCarrera"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (c of careers; track c.id) {
+                  <option [value]="c.nombre">{{ c.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Módulo Formativo
+              </label>
+              <select
+                [ngModel]="editRec.moduloNumero || 1"
+                (ngModelChange)="updateEditingField('moduloNumero', $event)"
+                name="editModuloNumero"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                @for (m of getModulosForCareer(editRec.carrera); track m.numero) {
+                  <option [value]="m.numero">
+                    Módulo {{ m.numero }}: {{ m.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Turno Oficial
+              </label>
+              <select
+                [ngModel]="editRec.turno"
+                (ngModelChange)="updateEditingField('turno', $event)"
+                name="editTurno"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (t of svc.turnosConfig(); track t.id) {
+                  <option [value]="t.nombre">{{ t.nombre }} ({{ t.horario }})</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Periodo Lectivo
+              </label>
+              <select
+                [ngModel]="editRec.periodo || '2026-I'"
+                (ngModelChange)="updateEditingField('periodo', $event)"
+                name="editPeriodo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (p of svc.periodosConfig(); track p.id) {
+                  <option [value]="p.codigo">{{ p.codigo }} - {{ p.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Estado de Pago
+              </label>
+              <select
+                [ngModel]="editRec.estado"
+                (ngModelChange)="updateEditingField('estado', $event)"
+                name="editEstado"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              >
+                <option value="PAGADO">PAGADO (100% - S/ {{ costoModulo.toFixed(2) }})</option>
+                <option value="PAGO PARCIAL">PAGO PARCIAL (50% - S/ {{ pagoParcial50.toFixed(2) }})</option>
+                <option value="PENDIENTE DE PAGO">PENDIENTE DE PAGO (S/ 0.00)</option>
+                <option value="VENCIDA">VENCIDA (+5 DÍAS SIN PAGO)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                N° Boucher / Comprobante Caja
+              </label>
+              <input
+                type="text"
+                [ngModel]="editRec.codigoComprobante || ''"
+                (ngModelChange)="updateEditingField('codigoComprobante', $event)"
+                name="editComprobante"
+                placeholder="Ej: BOU-2026-0001"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Modalidad de Caja *
+              </label>
+              <select
+                [ngModel]="editRec.metodoPago || 'Efectivo en Caja Institucional'"
+                (ngModelChange)="updateEditingField('metodoPago', $event)"
+                name="editMetodoPago"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                <option value="Efectivo en Caja Institucional">Efectivo en Caja Institucional</option>
+                <option value="Yape / Plin Institucional (Verificado)">Yape / Plin Institucional (Verificado)</option>
+                <option value="Depósito Agente / Banco de la Nación">Depósito Agente / Banco de la Nación</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#eef5f3]">
+          <button
+            type="button"
+            (click)="svc.editingRecord.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white hover:bg-[#0d5c52] cursor-pointer"
+          >
+            Guardar Cambios
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 5: NUEVA INSCRIPCIÓN MANUAL DESDE SECRETARÍA (TODOS LOS DATOS)      -->
+<!-- ========================================================================= -->
+@if (svc.showAddModal()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.showAddModal.set(false)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+            Registro Directo en Secretaría Académica
+          </span>
+          <h3 class="text-base font-extrabold">
+            Registrar Matrícula / Prematrícula Manual (Ficha Completa)
+          </h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.showAddModal.set(false)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form
+        (submit)="handleAddSubmit($event)"
+        class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs"
+      >
+        <!-- 1. Datos Personales -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">person</span>
+            1. Datos de Identificación Personal
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Tipo de Documento *</label>
+              <select
+                [ngModel]="newRecordForm().tipoDocumento"
+                (ngModelChange)="updateNewRecordField('tipoDocumento', $event)"
+                name="newTipoDoc"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="DNI">DNI (8 dígitos)</option>
+                <option value="Carnet de Extranjería">Carnet de Extranjería</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">N° Documento (DNI) *</label>
+              <input
+                type="text"
+                maxlength="12"
+                [ngModel]="newRecordForm().dni"
+                (ngModelChange)="updateNewRecordField('dni', $event)"
+                name="newDni"
+                placeholder="Ej: 71234567"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono font-bold"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Fecha de Nacimiento *</label>
+              <input
+                type="date"
+                [ngModel]="newRecordForm().fechaNacimiento"
+                (ngModelChange)="updateNewRecordField('fechaNacimiento', $event)"
+                name="newFechaNac"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Apellido Paterno *</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().apellidoPaterno"
+                (ngModelChange)="updateNewRecordField('apellidoPaterno', $event)"
+                name="newApePat"
+                placeholder="Ej: QUISPE"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Apellido Materno *</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().apellidoMaterno"
+                (ngModelChange)="updateNewRecordField('apellidoMaterno', $event)"
+                name="newApeMat"
+                placeholder="Ej: HUAMÁN"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Nombres Completos *</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().nombres"
+                (ngModelChange)="updateNewRecordField('nombres', $event)"
+                name="newNombres"
+                placeholder="Ej: Juan Carlos"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Edad (Años)</label>
+              <input
+                type="number"
+                min="14"
+                max="99"
+                [ngModel]="newRecordForm().edad"
+                (ngModelChange)="updateNewRecordField('edad', +$event)"
+                name="newEdad"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Sexo / Género *</label>
+              <select
+                [ngModel]="newRecordForm().sexo"
+                (ngModelChange)="updateNewRecordField('sexo', $event)"
+                name="newSexo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Estado Civil *</label>
+              <select
+                [ngModel]="newRecordForm().estadoCivil"
+                (ngModelChange)="updateNewRecordField('estadoCivil', $event)"
+                name="newEstadoCivil"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Soltero(a)">Soltero(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="Conviviente">Conviviente</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viudo(a)">Viudo(a)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Grado de Instrucción *</label>
+              <select
+                [ngModel]="newRecordForm().gradoInstruccion"
+                (ngModelChange)="updateNewRecordField('gradoInstruccion', $event)"
+                name="newGrado"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Secundaria Completa">Secundaria Completa</option>
+                <option value="Secundaria Incompleta">Secundaria Incompleta</option>
+                <option value="Primaria Completa">Primaria Completa</option>
+                <option value="Superior Técnica Incompleta">Superior Técnica Incompleta</option>
+                <option value="Superior Técnica Completa">Superior Técnica Completa</option>
+                <option value="Superior Universitaria Incompleta">Superior Universitaria Incompleta</option>
+                <option value="Superior Universitaria Completa">Superior Universitaria Completa</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Contacto y Ubicación Domiciliaria -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">contact_phone</span>
+            2. Contacto y Ubicación Domiciliaria
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Teléfono / Celular *</label>
+              <input
+                type="text"
+                maxlength="9"
+                [ngModel]="newRecordForm().telefono"
+                (ngModelChange)="updateNewRecordField('telefono', $event)"
+                name="newTelefono"
+                placeholder="966123456"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Correo Electrónico</label>
+              <input
+                type="email"
+                [ngModel]="newRecordForm().email"
+                (ngModelChange)="updateNewRecordField('email', $event)"
+                name="newEmail"
+                placeholder="estudiante@correo.com"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Dirección / Domicilio Actual *</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().domicilio"
+                (ngModelChange)="updateNewRecordField('domicilio', $event)"
+                name="newDomicilio"
+                placeholder="Ej: Jr. Asamblea 240, Barrio Santa Ana"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Departamento / Región</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().region"
+                (ngModelChange)="updateNewRecordField('region', $event)"
+                name="newRegion"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Provincia</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().provincia"
+                (ngModelChange)="updateNewRecordField('provincia', $event)"
+                name="newProvincia"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Distrito</label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().distrito"
+                (ngModelChange)="updateNewRecordField('distrito', $event)"
+                name="newDistrito"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Datos Académicos y de Tesorería -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">school</span>
+            3. Datos Académicos y Registro de Caja
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Especialidad Técnica (10 Carreras) *
+              </label>
+              <select
+                [ngModel]="newRecordForm().carrera"
+                (ngModelChange)="updateNewRecordField('carrera', $event)"
+                name="newCarrera"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (c of careers; track c.id) {
+                  <option [value]="c.nombre">{{ c.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Módulo Formativo *
+              </label>
+              <select
+                [ngModel]="newRecordForm().moduloNumero"
+                (ngModelChange)="updateNewRecordField('moduloNumero', +$event)"
+                name="newModulo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                @for (m of getModulosForCareer(newRecordForm().carrera); track m.numero) {
+                  <option [value]="m.numero">
+                    Módulo {{ m.numero }}: {{ m.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Turno Oficial *
+              </label>
+              <select
+                [ngModel]="newRecordForm().turno"
+                (ngModelChange)="updateNewRecordField('turno', $event)"
+                name="newTurno"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (t of svc.turnosConfig(); track t.id) {
+                  <option [value]="t.nombre">{{ t.nombre }} ({{ t.horario }})</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Periodo Académico *
+              </label>
+              <select
+                [ngModel]="newRecordForm().periodo"
+                (ngModelChange)="updateNewRecordField('periodo', $event)"
+                name="newPeriodo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (p of svc.periodosConfig(); track p.id) {
+                  <option [value]="p.codigo">{{ p.codigo }} - {{ p.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Estado de Pago en Caja *
+              </label>
+              <select
+                [ngModel]="newRecordForm().estado"
+                (ngModelChange)="updateNewRecordField('estado', $event)"
+                name="newEstado"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              >
+                <option value="PAGADO">
+                  PAGADO (100% - S/ {{ getCostoForCareerAndModulo(newRecordForm().carrera, newRecordForm().moduloNumero).toFixed(2) }})
+                </option>
+                <option value="PAGO PARCIAL">
+                  PAGO PARCIAL (50% - S/ {{ (getCostoForCareerAndModulo(newRecordForm().carrera, newRecordForm().moduloNumero) / 2).toFixed(2) }})
+                </option>
+                <option value="PENDIENTE DE PAGO">PENDIENTE DE PAGO (5 días plazo)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Modalidad de Caja *
+              </label>
+              <select
+                [ngModel]="newRecordForm().metodoPago"
+                (ngModelChange)="updateNewRecordField('metodoPago', $event)"
+                name="newMetodoPago"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Efectivo en Caja Institucional">Efectivo en Caja Institucional</option>
+                <option value="Yape / Plin Institucional (Verificado)">Yape / Plin Institucional (Verificado)</option>
+                <option value="Depósito Agente / Banco de la Nación">Depósito Agente / Banco de la Nación</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                N° Boucher / Recibo de Caja (Opcional, se autogenera si se deja en blanco)
+              </label>
+              <input
+                type="text"
+                [ngModel]="newRecordForm().codigoComprobante"
+                (ngModelChange)="updateNewRecordField('codigoComprobante', $event)"
+                name="newComprobante"
+                placeholder="Ej: BOU-2026-4910"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#eef5f3]">
+          <button
+            type="button"
+            (click)="svc.showAddModal.set(false)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white hover:bg-[#0d5c52] cursor-pointer"
+          >
+            Registrar Inscripción Completa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

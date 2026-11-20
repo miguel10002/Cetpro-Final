@@ -1,0 +1,4 @@
+/* Estilos del componente Carreras y Módulos */
+:host {
+  display: block;
+}

@@ -1,0 +1,457 @@
+<!-- Vista del Tab 4: Retirados y Eliminados (Tailwind CSS) -->
+@if (!modalsOnly()) {
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
+  <!-- Informational banner -->
+  <div
+    class="bg-amber-50 border border-amber-200 p-4 rounded-2xl mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900"
+  >
+    <div class="flex items-start gap-2.5">
+      <span class="material-symbols-outlined text-amber-700 text-2xl shrink-0">inventory_2</span>
+      <div>
+        <span class="font-extrabold uppercase block text-sm text-amber-950">
+          Registro Histórico de Estudiantes Retirados y Eliminados
+        </span>
+        <span>
+          El sistema conserva íntegramente el historial académico, matrículas, comprobantes y pagos de todos los estudiantes que dejaron de estar activos. Puedes consultar su expediente completo o restaurarlos al padrón activo en cualquier momento.
+        </span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-800 font-bold">
+        Retirados: {{ countRetirados() }}
+      </span>
+      <span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 font-bold">
+        Eliminados: {{ countEliminados() }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Search & Filter bar -->
+  <div
+    class="bg-white p-4 rounded-2xl shadow-xs border border-[#bec9c5]/30 mb-4 flex flex-wrap items-center justify-between gap-3 text-xs"
+  >
+    <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+      <div class="relative w-full">
+        <span
+          class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base"
+        >
+          search
+        </span>
+        <input
+          type="text"
+          [ngModel]="svc.searchTerm()"
+          (ngModelChange)="svc.searchTerm.set($event)"
+          placeholder="Buscar por nombre y apellido, DNI, código de matrícula o programa..."
+          class="w-full h-10 pl-9 pr-8 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+        />
+        @if (svc.searchTerm()) {
+          <button
+            type="button"
+            (click)="svc.searchTerm.set('')"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+            title="Limpiar búsqueda"
+          >
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <select
+        [ngModel]="svc.filterRetiradosEstado()"
+        (ngModelChange)="svc.filterRetiradosEstado.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] font-bold"
+      >
+        <option value="ALL">Todos los Estados (Retirado y Eliminado)</option>
+        <option value="RETIRADO">Estado: Retirado</option>
+        <option value="ELIMINADO">Estado: Eliminado</option>
+      </select>
+
+      <select
+        [ngModel]="svc.filterCareer()"
+        (ngModelChange)="svc.filterCareer.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] font-medium"
+      >
+        <option value="all">Todos los Programas</option>
+        @for (c of careers; track c.id) {
+          <option [value]="c.nombre">{{ c.nombre }}</option>
+        }
+      </select>
+
+      @if (
+        svc.searchTerm() ||
+        svc.filterRetiradosEstado() !== 'ALL' ||
+        svc.filterCareer() !== 'all'
+      ) {
+        <button
+          type="button"
+          (click)="clearRetiradosFilters()"
+          class="px-3 py-2 text-xs text-red-600 hover:underline font-semibold cursor-pointer"
+        >
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Table of Retirados y Eliminados -->
+  <div class="bg-white rounded-2xl shadow-xs border border-[#bec9c5]/30 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr
+            class="bg-[#f2f8f6] border-b border-[#bec9c5]/30 text-[#00433b] font-bold uppercase tracking-wider"
+          >
+            <th class="py-3.5 px-4">DNI</th>
+            <th class="py-3.5 px-4">Apellidos y Nombres</th>
+            <th class="py-3.5 px-4">Código Matrícula</th>
+            <th class="py-3.5 px-4">Programa / Módulo</th>
+            <th class="py-3.5 px-4">Estado</th>
+            <th class="py-3.5 px-4">Fecha Retiro / Eliminación</th>
+            <th class="py-3.5 px-4">Historial Pagos y Matrículas</th>
+            <th class="py-3.5 px-4 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#bec9c5]/20">
+          @if (filteredRetiredOrDeleted().length === 0) {
+            <tr>
+              <td colspan="8" class="py-12 text-center text-gray-500">
+                No hay estudiantes en estado Retirado o Eliminado con los filtros actuales.
+              </td>
+            </tr>
+          } @else {
+            @for (st of filteredRetiredOrDeleted(); track st.dni) {
+              @let totalPagadoEst = getTotalPagadoEst(st);
+              @let numPagosEst = getNumPagosEst(st);
+              @let isRetirado = st.estadoEstudiante === 'RETIRADO';
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-3.5 px-4 font-mono font-bold text-[#00433b]">
+                  <span class="bg-slate-100 px-2 py-0.5 rounded-md border border-slate-300">
+                    {{ st.dni }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-[#0e1e1c]">
+                    {{ st.apellidos ? st.apellidos + ', ' + st.nombres : st.nombreCompleto }}
+                  </div>
+                  <span class="text-[11px] text-slate-500">{{ st.telefono }}</span>
+                </td>
+                <td class="py-3.5 px-4 font-mono font-bold text-[#00433b]">
+                  {{ st.codigoPrimeraMatricula }}
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-semibold text-[#0e1e1c]">{{ st.carrera }}</div>
+                  <span
+                    class="px-2 py-0.5 rounded bg-[#cefaee] text-[#00433b] font-bold text-[10px] inline-block mt-0.5"
+                  >
+                    {{ st.ultimoModulo }} • {{ st.turno }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  @if (isRetirado) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-orange-700"></span>
+                      Retirado
+                    </span>
+                  } @else {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-rose-700"></span>
+                      Eliminado
+                    </span>
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-[#3f4946]">
+                  <div class="font-mono font-semibold">
+                    {{ st.fechaRetiroEliminacion || st.fechaPrimeraMatricula }}
+                  </div>
+                  @if (st.motivoRetiroEliminacion) {
+                    <span
+                      class="text-[10px] text-slate-500 block max-w-[180px] truncate"
+                      [title]="st.motivoRetiroEliminacion"
+                    >
+                      {{ st.motivoRetiroEliminacion }}
+                    </span>
+                  }
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-[#00433b]">
+                    {{ st.totalMatriculas }} matrícula(s) • {{ numPagosEst }} pago(s)
+                  </div>
+                  <span class="text-[11px] text-emerald-700 font-semibold">
+                    Total abonado: S/ {{ totalPagadoEst.toFixed(2) }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      (click)="svc.studentHistoryDni.set(st.dni)"
+                      class="px-2.5 py-1.5 rounded-lg bg-[#00433b] hover:bg-[#0d5c52] text-white font-bold text-[11px] flex items-center gap-1 transition cursor-pointer shadow-xs"
+                      title="Ver historial completo de matrículas y pagos"
+                    >
+                      <span class="material-symbols-outlined text-xs">history</span>
+                      <span>Ver Historial Completo</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="svc.viewingStudent.set(st)"
+                      class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] flex items-center gap-1 transition cursor-pointer border border-blue-200"
+                      title="Ver datos personales del estudiante"
+                    >
+                      <span class="material-symbols-outlined text-xs">visibility</span>
+                      <span>Ver Ficha</span>
+                    </button>
+
+                    @if (isRetirado) {
+                      <button
+                        type="button"
+                        (click)="svc.restoringStudent.set(st)"
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 transition cursor-pointer shadow-xs"
+                        title="Restaurar estudiante a estado Activo sin duplicar datos"
+                      >
+                        <span class="material-symbols-outlined text-xs">restore</span>
+                        <span>Restaurar</span>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="py-3.5 px-4 bg-[#f8fcfb] border-t border-[#bec9c5]/30 flex flex-col sm:flex-row items-center justify-between text-xs text-[#3f4946] gap-2"
+    >
+      <div>
+        Mostrando <strong>{{ filteredRetiredOrDeleted().length }}</strong> registro(s) en archivo histórico (Retirados y Eliminados)
+      </div>
+      <div class="text-slate-500">Conservación Permanente de Historial • CETPRO La Libertad</div>
+    </div>
+  </div>
+</section>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 8: CONFIRMAR ELIMINACIÓN LÓGICA DE ESTUDIANTE                       -->
+<!-- ========================================================================= -->
+@if (svc.deletingStudent(); as delSt) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.deletingStudent.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#ba1a1a] text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-2xl">warning</span>
+          <h3 class="text-base font-extrabold">
+            {{ hasStudentPaidOrHistory(delSt) ? 'Confirmar Eliminación Lógica' : 'Eliminar Matrícula Sin Pago' }}
+          </h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.deletingStudent.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs">
+        @if (hasStudentPaidOrHistory(delSt)) {
+          <p class="text-[#0e1e1c] leading-relaxed">
+            ¿Está seguro de que desea marcar como <strong>ELIMINADO</strong> al estudiante
+            <strong>{{ delSt.nombreCompleto }}</strong> (DNI:
+            <strong class="font-mono">{{ delSt.dni }}</strong>)?
+          </p>
+          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900">
+            <p class="font-bold">Protección de Auditoría Activa:</p>
+            <p class="mt-0.5">
+              Sus {{ delSt.totalMatriculas }} matrícula(s) y comprobantes de pago no se borrarán de la base de datos:
+              pasarán a la sección <strong>"Retirados / Eliminados"</strong>.
+            </p>
+          </div>
+        } @else {
+          <p class="text-[#0e1e1c] leading-relaxed">
+            ¿Está seguro de que desea eliminar el registro de matrícula de
+            <strong>{{ delSt.nombreCompleto }}</strong> (DNI:
+            <strong class="font-mono">{{ delSt.dni }}</strong>)?
+          </p>
+          <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-900">
+            <p class="font-bold">Sin Pagos ni Historial Previo (S/ 0.00):</p>
+            <p class="mt-0.5">
+              Como recién se registró en el Módulo 1 y aún no ha realizado ningún pago, este registro
+              <strong>se borrará definitivamente del sistema</strong> (no pasará a "Retirados / Eliminados") y su DNI quedará libre.
+            </p>
+          </div>
+        }
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            (click)="svc.deletingStudent.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] hover:bg-[#dfeae7] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="confirmDeleteStudent()"
+            class="px-5 py-2 rounded-lg font-bold bg-[#ba1a1a] text-white hover:bg-[#93000a] flex items-center gap-1.5 cursor-pointer shadow-sm"
+          >
+            <span class="material-symbols-outlined text-base">delete_forever</span>
+            {{ hasStudentPaidOrHistory(delSt) ? 'Marcar como Eliminado' : 'Eliminar Definitivamente' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 9: CONFIRMAR RETIRO OFICIAL DE ESTUDIANTE                           -->
+<!-- ========================================================================= -->
+@if (svc.retiringStudent(); as retSt) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.retiringStudent.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-amber-700 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-2xl">person_remove</span>
+          <h3 class="text-base font-extrabold">Registrar Retiro de Estudiante</h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.retiringStudent.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs">
+        <p class="text-[#0e1e1c] leading-relaxed">
+          Se cambiará el estado del estudiante <strong>{{ retSt.nombreCompleto }}</strong> (DNI:
+          <strong class="font-mono">{{ retSt.dni }}</strong>) a <strong>RETIRADO</strong>.
+        </p>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">
+            Motivo del Retiro Académico *
+          </label>
+          <input
+            type="text"
+            [ngModel]="motivoRetiroInput()"
+            (ngModelChange)="motivoRetiroInput.set($event)"
+            placeholder="Ej. Motivos laborales / Viaje / Salud"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 text-xs"
+          />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+          <p class="font-bold">Conservación de Historial:</p>
+          <p class="mt-0.5">
+            El estudiante pasará a la bandeja <strong>"Retirados / Eliminados"</strong> conservando intacto su
+            historial de módulos y pagos en Caja, y podrá ser restaurado en cualquier momento.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            (click)="svc.retiringStudent.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] hover:bg-[#dfeae7] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="confirmRetireStudent()"
+            class="px-5 py-2 rounded-lg font-bold bg-amber-700 text-white hover:bg-amber-800 flex items-center gap-1.5 cursor-pointer shadow-sm"
+          >
+            <span class="material-symbols-outlined text-base">person_remove</span>
+            Confirmar Retiro
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 10: CONFIRMAR RESTAURACIÓN DE ESTUDIANTE A ACTIVO                   -->
+<!-- ========================================================================= -->
+@if (svc.restoringStudent(); as restSt) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.restoringStudent.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-2xl">settings_backup_restore</span>
+          <h3 class="text-base font-extrabold">Restaurar Estudiante a Activo</h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.restoringStudent.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs">
+        <p class="text-[#0e1e1c] leading-relaxed">
+          ¿Desea reincorporar al estudiante <strong>{{ restSt.nombreCompleto }}</strong> (DNI:
+          <strong class="font-mono">{{ restSt.dni }}</strong>) nuevamente al padrón de
+          <strong>Estudiantes Activos</strong>?
+        </p>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <p class="font-bold">Reincorporación Inmediata:</p>
+          <p class="mt-0.5">
+            Todas sus matrículas ({{ restSt.totalMatriculas }}) volverán a estar activas en el padrón general y
+            quedará habilitado para continuar sus prematrículas modulares.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            (click)="svc.restoringStudent.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] hover:bg-[#dfeae7] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="confirmRestoreStudent()"
+            class="px-5 py-2 rounded-lg font-bold bg-emerald-700 text-white hover:bg-emerald-800 flex items-center gap-1.5 cursor-pointer shadow-sm"
+          >
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            Sí, Restaurar a Activo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,296 @@
+<div class="flex flex-col w-full">
+  <!-- HERO HEADER -->
+  <section class="relative w-full bg-[#00433b] text-white py-12 lg:py-16 overflow-hidden no-print">
+    <div
+      class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#ffc641]/10 blur-3xl pointer-events-none"
+    ></div>
+    <div
+      class="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-[#94f5d6]/10 blur-2xl pointer-events-none"
+    ></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div
+        class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md mb-3 border border-white/10"
+      >
+        <img
+          [src]="logo"
+          alt="CETPRO La Libertad"
+          class="w-5 h-5 rounded-full object-cover border border-white/40 shadow-xs"
+        />
+        <span class="text-xs font-bold text-[#ffdfa0] uppercase tracking-wider">
+          Sistema Académico Oficial • CETPRO La Libertad
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white mb-2">
+        Ficha de Matrícula Regular 2026
+      </h1>
+      <p class="text-sm sm:text-base text-[#e2f5f1] max-w-2xl mx-auto leading-relaxed">
+        Inscripción para nuevos estudiantes. Registra tus datos, selecciona tu carrera y módulo, obtén tu código oficial y genera tu constancia PDF para el pago presencial.
+      </p>
+
+      <div
+        class="mt-5 inline-flex items-center gap-2 bg-[#ffdfa0]/20 border border-[#ffdfa0]/40 px-4 py-2 rounded-xl text-xs sm:text-sm text-[#ffdfa0]"
+      >
+        <span class="material-symbols-outlined text-base">forward</span>
+        <span>¿Ya cursaste un módulo anterior?</span>
+        <button
+          type="button"
+          (click)="navigateTo('/prematricula')"
+          class="font-bold underline hover:text-white transition cursor-pointer ml-1"
+        >
+          Ir a Prematrícula para continuar al siguiente módulo &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPPER & FORM SECTION (PANTALLA 2: TURNO Y CARRERA) -->
+  <section class="w-full py-12 bg-[#ebfdf9]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border border-[#bec9c5]/30">
+        <!-- Stepper Indicator (3 Pantallas) -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between max-w-lg mx-auto relative">
+            <div
+              class="absolute top-5 left-0 right-0 h-1 bg-[#dff2ee] z-0"
+            ></div>
+            <div
+              class="absolute top-5 left-0 h-1 bg-[#00433b] z-0 transition-all duration-300 w-1/2"
+            ></div>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#00433b] text-white"
+              >
+                <span class="material-symbols-outlined text-lg">check</span>
+              </div>
+              <span class="text-xs font-bold text-[#00433b] mt-1">1. Datos Personales</span>
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#00433b] text-white ring-4 ring-[#00433b]/15"
+              >
+                2
+              </div>
+              <span class="text-xs font-bold text-[#00433b] mt-1">2. Turno y Carrera</span>
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#dff2ee] text-[#3f4946]"
+              >
+                3
+              </div>
+              <span class="text-xs font-bold text-[#3f4946] mt-1">3. Código de Matrícula</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumen de Datos Fijos del Estudiante (del Componente 1) -->
+        <div class="mb-6 p-4 rounded-2xl bg-[#ebfdf9] border border-[#bec9c5]/40 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#00433b] text-white flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-xl">person</span>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#795900] block">
+                Estudiante Registrado (Paso 1)
+              </span>
+              <p class="text-xs sm:text-sm font-bold text-[#00433b]">
+                {{ formData.nombres }} {{ formData.apellidoPaterno }} {{ formData.apellidoMaterno }}
+                <span class="font-mono font-normal text-[#3f4946] ml-1">
+                  ({{ formData.tipoDoc }}: {{ formData.dni }})
+                </span>
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="volverAPaso1()"
+            class="text-xs font-bold text-[#00433b] hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-sm">edit</span>
+            <span>Modificar datos</span>
+          </button>
+        </div>
+
+        <!-- FORMULARIO COMPONENTE 2: CARRERA, MÓDULO Y TURNO -->
+        <form (ngSubmit)="handleFinalSubmit()" class="space-y-6 animate-in fade-in">
+          <div class="border-b border-[#bec9c5]/30 pb-3">
+            <h3 class="text-lg font-bold text-[#00433b]">
+              Paso 2: Elección de Carrera Técnica, Módulo y Turno
+            </h3>
+            <p class="text-xs text-[#3f4946]">
+              Los nuevos ingresantes inician en el <strong>Módulo 1</strong> oficial de la especialidad técnica.
+            </p>
+          </div>
+
+          @if (errorMsg(); as err) {
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
+              <span class="material-symbols-outlined text-amber-700 text-base shrink-0 mt-0.5">warning</span>
+              <span>{{ err }}</span>
+            </div>
+          }
+
+          <div>
+            <label class="block text-xs font-bold text-[#00433b] uppercase mb-2">
+              Selecciona el Programa de Estudio Técnico *
+            </label>
+            <select
+              name="carrera"
+              [(ngModel)]="formData.carrera"
+              class="w-full h-12 px-4 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-sm font-semibold text-[#00433b] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+            >
+              @for (c of careers; track c.id) {
+                <option [value]="c.nombre">{{ c.nombre }} ({{ c.horas }})</option>
+              }
+            </select>
+          </div>
+
+          <!-- FIELD: MÓDULO -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-[#00433b] uppercase">
+              Módulo Formativo de Matrícula *
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              @for (item of modulosList; track item.num) {
+                <div
+                  (click)="selectModuloCard(item)"
+                  class="p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col items-center text-center"
+                  [class]="
+                    formData.moduloNumero === item.num
+                      ? 'border-[#00433b] bg-[#dff2ee] text-[#00433b] shadow-xs'
+                      : item.num === 1
+                      ? 'border-[#bec9c5]/40 hover:border-[#00433b]/40 text-[#3f4946]'
+                      : 'border-dashed border-[#bec9c5]/30 bg-slate-50 opacity-60 text-slate-400'
+                  "
+                >
+                  <span class="text-xs font-extrabold block">{{ item.label }}</span>
+                  <span class="text-[10px] mt-0.5">{{ item.sub }}</span>
+                  @if (formData.moduloNumero === item.num) {
+                    <span
+                      class="text-[10px] font-bold text-[#15803d] mt-1 bg-[#dcfce7] px-2 py-0.5 rounded-full"
+                    >
+                      Seleccionado
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+            <p class="text-[11px] text-[#3f4946]">
+              * Para alumnos nuevos, la matrícula se realiza en el <strong>Módulo 1</strong>. Los estudiantes que deseen matricularse en módulos avanzados (Módulo 2, 3 ó 4) deben usar la opción <strong>Prematrícula</strong>.
+            </p>
+          </div>
+
+          <!-- Turno (Dinámico desde Configuración Directivo) -->
+          <div>
+            <label class="block text-xs font-bold text-[#00433b] uppercase mb-2">
+              Selecciona tu Turno de Estudio *
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              @for (t of turnosConfigList; track t.id) {
+                <label
+                  class="p-4 rounded-xl border-2 cursor-pointer transition-all flex flex-col items-center text-center"
+                  [class]="
+                    formData.turno === t.nombre
+                      ? 'border-[#00433b] bg-[#dff2ee] text-[#00433b]'
+                      : 'border-[#bec9c5]/40 hover:border-[#00433b]/40 text-[#3f4946]'
+                  "
+                >
+                  <input
+                    type="radio"
+                    name="turno"
+                    [value]="t.nombre"
+                    [(ngModel)]="formData.turno"
+                    class="sr-only"
+                  />
+                  <span class="material-symbols-outlined text-2xl mb-1">
+                    {{ t.nombre.toLowerCase().includes('noche') ? 'dark_mode' : t.nombre.toLowerCase().includes('tarde') ? 'light_mode' : 'wb_sunny' }}
+                  </span>
+                  <span class="text-sm font-bold block">{{ t.nombre }}</span>
+                  <span class="text-[11px] opacity-80">
+                    {{ t.horario }}
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <!-- Payment Info Card -->
+          <div class="p-4 rounded-2xl bg-[#e5f8f3] border border-[#abf0e2] space-y-2">
+            @if (matriculaService.periodoActivo(); as perAct) {
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#abf0e2] text-xs">
+                <span class="font-extrabold text-[#00433b] flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base">event_available</span>
+                  Periodo Lectivo Activo: {{ perAct.codigo }}
+                </span>
+                <span class="text-[11px] font-bold text-[#0d5c52]">
+                  Cronograma del Semestre: {{ perAct.fechaInicio }} al {{ perAct.fechaCierre }}
+                </span>
+              </div>
+            }
+            <div
+              class="flex items-center justify-between flex-wrap gap-2 text-xs font-bold text-[#00433b]"
+            >
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-base">payments</span>
+                <span>
+                  Pago por Módulo: S/ {{ costoModulo.toFixed(2) }}
+                  @if (matriculaService.permitirPagoParcialActual()) {
+                    (Permite Pago Parcial 50%: S/ {{ pagoParcial50.toFixed(2) }})
+                  }
+                </span>
+              </div>
+              <span
+                class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px]"
+              >
+                Plazo para formalizar: {{ plazoDias }} días calendario
+              </span>
+            </div>
+            <p class="text-xs text-[#3f4946]">
+              Cada matrícula tiene un plazo de <strong>{{ plazoDias }} días</strong> desde la fecha y hora de registro para acercarse a caja del CETPRO a pagar el módulo completo (<strong>S/ {{ costoModulo.toFixed(2) }}</strong>)@if (matriculaService.permitirPagoParcialActual()) { o el 50% parcial (<strong>S/ {{ pagoParcial50.toFixed(2) }}</strong>)}. Al confirmar podrás descargar tu <strong>Constancia de Matrícula</strong> y tu <strong>Boucher de Pago</strong>.
+            </p>
+          </div>
+
+          <!-- Terms -->
+          <div class="flex items-start gap-2 pt-2">
+            <input
+              type="checkbox"
+              id="terminos"
+              name="aceptaTerminos"
+              [(ngModel)]="formData.aceptaTerminos"
+              class="mt-1 h-4 w-4 rounded text-[#00433b] focus:ring-[#00433b]"
+            />
+            <label
+              for="terminos"
+              class="text-xs text-[#3f4946] leading-snug cursor-pointer"
+            >
+              Declaro bajo juramento que los datos ingresados corresponden verídicamente a mi persona y me comprometo a cumplir el reglamento del CETPRO La Libertad y asistir a clases en la sede de Huamanga.
+            </label>
+          </div>
+
+          <div class="pt-4 flex items-center justify-between">
+            <button
+              type="button"
+              (click)="volverAPaso1()"
+              class="px-5 py-2.5 rounded-xl border border-[#bec9c5] text-xs font-bold text-[#3f4946] hover:bg-[#ebfdf9] cursor-pointer flex items-center gap-1.5"
+            >
+              <span class="material-symbols-outlined text-base">arrow_back</span>
+              <span>Volver al Paso 1</span>
+            </button>
+            <button
+              type="submit"
+              [disabled]="!formData.aceptaTerminos"
+              class="px-6 py-3 rounded-xl bg-[#00433b] hover:bg-[#0d5c52] disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition"
+            >
+              <span>Confirmar Matrícula y Generar Código</span>
+              <span class="material-symbols-outlined text-base">check_circle</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>

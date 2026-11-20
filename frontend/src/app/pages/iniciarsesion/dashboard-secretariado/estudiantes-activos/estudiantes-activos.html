@@ -1,0 +1,867 @@
+<!-- Vista del Tab 3: Estudiantes Activos (Tailwind CSS) -->
+@if (!modalsOnly()) {
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
+  <!-- Header search & filters bar for Students -->
+  <div
+    class="bg-white p-4 rounded-2xl shadow-xs border border-[#bec9c5]/30 mb-4 flex flex-wrap items-center justify-between gap-3 text-xs"
+  >
+    <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+      <div class="relative w-full">
+        <span
+          class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base"
+        >
+          search
+        </span>
+        <input
+          type="text"
+          [ngModel]="svc.searchTerm()"
+          (ngModelChange)="svc.searchTerm.set($event)"
+          placeholder="Buscar estudiante por DNI, nombres, apellidos, módulo, turno o carrera..."
+          class="w-full h-10 pl-9 pr-8 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+        />
+        @if (svc.searchTerm()) {
+          <button
+            type="button"
+            (click)="svc.searchTerm.set('')"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+            title="Limpiar búsqueda"
+          >
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <select
+        [ngModel]="svc.filterCareer()"
+        (ngModelChange)="svc.filterCareer.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] font-medium"
+      >
+        <option value="all">Todas las Especialidades ({{ careerCountsForSelect().total }})</option>
+        @for (c of careerCountsForSelect().counts; track c.id) {
+          <option [value]="c.nombre">{{ c.nombre }} ({{ c.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterModulo()"
+        (ngModelChange)="svc.filterModulo.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] font-medium"
+      >
+        <option value="all">Todos los Módulos ({{ moduloCountsForSelect().total }})</option>
+        @for (mod of moduloCountsForSelect().counts; track mod.nombre) {
+          <option [value]="mod.nombre">{{ mod.nombre }} ({{ mod.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterTurno()"
+        (ngModelChange)="svc.filterTurno.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] font-medium"
+      >
+        <option value="all">Todos los Turnos ({{ turnoCountsForSelect().total }})</option>
+        @for (t of turnoCountsForSelect().counts; track t.nombre) {
+          <option [value]="t.nombre">{{ t.nombre }} ({{ t.count }})</option>
+        }
+      </select>
+
+      @if (
+        svc.searchTerm() ||
+        svc.filterCareer() !== 'all' ||
+        svc.filterModulo() !== 'all' ||
+        svc.filterTurno() !== 'all'
+      ) {
+        <button
+          type="button"
+          (click)="svc.clearFilters()"
+          class="px-3 py-2 text-xs text-red-600 hover:underline font-semibold cursor-pointer"
+        >
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Students Table -->
+  <div class="bg-white rounded-2xl shadow-xs border border-[#bec9c5]/30 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr
+            class="bg-[#f2f8f6] border-b border-[#bec9c5]/30 text-[#00433b] font-bold uppercase tracking-wider"
+          >
+            <th class="py-3.5 px-4">DNI</th>
+            <th class="py-3.5 px-4">Nombres</th>
+            <th class="py-3.5 px-4">Apellidos</th>
+            <th class="py-3.5 px-4">Carrera / Módulo</th>
+            <th class="py-3.5 px-4">Turno</th>
+            <th class="py-3.5 px-4 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#bec9c5]/20">
+          @if (filteredStudents().length === 0) {
+            <tr>
+              <td colspan="6" class="py-12 text-center text-gray-500">
+                No se encontraron estudiantes registrados con los criterios seleccionados.
+              </td>
+            </tr>
+          } @else {
+            @for (st of filteredStudents(); track st.dni) {
+              <tr class="hover:bg-[#ebfdf9]/60 transition-colors">
+                <td class="py-3.5 px-4 font-mono font-bold text-[#00433b]">
+                  <span class="bg-[#ebfdf9] px-2 py-0.5 rounded-md border border-[#abf0e2]">
+                    {{ st.dni }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 font-bold text-[#0e1e1c]">{{ st.nombres }}</td>
+                <td class="py-3.5 px-4 font-medium text-[#3f4946]">
+                  {{ st.apellidos || (st.apellidoPaterno + ' ' + st.apellidoMaterno).trim() || '—' }}
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="text-[#00433b] font-semibold">{{ st.carrera }}</div>
+                  <span
+                    class="px-2 py-0.5 rounded-md bg-[#cefaee] text-[#00433b] font-bold text-[10px] inline-block mt-0.5"
+                  >
+                    {{ st.ultimoModulo || 'Módulo 1' }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span
+                    class="px-2.5 py-0.5 rounded-md bg-slate-100 text-[#3f4946] font-semibold text-[11px]"
+                  >
+                    {{ st.turno }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      (click)="svc.studentHistoryDni.set(st.dni)"
+                      class="p-1.5 rounded-lg bg-[#e5f8f3] text-[#00433b] hover:bg-[#c2ebe3] transition-colors cursor-pointer flex items-center gap-1 px-2 text-[11px] font-bold border border-[#abf0e2]"
+                      title="Ver Historial de Módulos del Estudiante"
+                    >
+                      <span class="material-symbols-outlined text-sm">history_edu</span>
+                      <span>Historial</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="svc.viewingStudent.set(st)"
+                      class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] flex items-center gap-1 transition cursor-pointer border border-blue-200"
+                      title="Ver todos los datos registrados del estudiante"
+                    >
+                      <span class="material-symbols-outlined text-xs">visibility</span>
+                      <span>Ver</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="svc.editingStudent.set(st)"
+                      class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px] flex items-center gap-1 transition cursor-pointer border border-amber-200"
+                      title="Editar datos personales y carrera del estudiante"
+                    >
+                      <span class="material-symbols-outlined text-xs">edit</span>
+                      <span>Editar</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="svc.retiringStudent.set(st)"
+                      class="px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-[11px] flex items-center gap-1 transition cursor-pointer border border-orange-200"
+                      title="Marcar estudiante como Retirado conservando su historial"
+                    >
+                      <span class="material-symbols-outlined text-xs">person_remove</span>
+                      <span>Retirar</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="svc.deletingStudent.set(st)"
+                      class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] flex items-center gap-1 transition cursor-pointer border border-rose-200"
+                      title="Marcar estudiante como Eliminado conservando su historial en Retirados y Eliminados"
+                    >
+                      <span class="material-symbols-outlined text-xs">delete</span>
+                      <span>Eliminar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="py-3.5 px-4 bg-[#f8fcfb] border-t border-[#bec9c5]/30 flex flex-col sm:flex-row items-center justify-between text-xs text-[#3f4946] gap-2"
+    >
+      <div>
+        Total de estudiantes activos en el padrón:
+        <strong>{{ svc.uniqueStudents().length }} estudiantes activos</strong>
+      </div>
+      <div class="text-slate-500">
+        Los estudiantes retirados o eliminados conservan su historial en la pestaña "Retirados y Eliminados"
+      </div>
+    </div>
+  </div>
+</section>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 2: HISTORIAL DE MÓDULOS DEL ESTUDIANTE POR DNI                      -->
+<!-- ========================================================================= -->
+@if (svc.studentHistoryDni(); as histDni) {
+  @if (studentHistoryRecords().length > 0) {
+    <div
+      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      (click)="svc.studentHistoryDni.set(null)"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[#ffc641] text-2xl">history_edu</span>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+                Kardex de Progresión Modular por DNI
+              </span>
+              <h3 class="text-base font-extrabold">
+                {{ studentHistoryRecords()[0].nombre }} (DNI: {{ histDni }})
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="svc.studentHistoryDni.set(null)"
+            class="text-white/80 hover:text-white cursor-pointer"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div class="bg-[#f4fBF8] border border-[#bec9c5]/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div>
+              <span class="text-[#3f4946] block">Especialidad Técnica:</span>
+              <span class="font-extrabold text-[#00433b] text-sm">
+                {{ studentHistoryRecords()[0].carrera }}
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Contacto:</span>
+              <span class="font-semibold text-[#0e1e1c]">
+                {{ studentHistoryRecords()[0].telefono }} •
+                {{ studentHistoryRecords()[0].email }}
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Módulos Registrados:</span>
+              <span class="font-extrabold text-emerald-700">
+                {{ studentHistoryRecords().length }} de 4 Módulos
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-[#3f4946]">
+              Detalle Cronológico de Módulos (1 al 4)
+            </h4>
+            @for (rec of studentHistoryRecords(); track rec.id) {
+              <div
+                class="p-3.5 rounded-xl border border-[#bec9c5]/50 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-bold text-xs text-[#00433b]">
+                      {{ rec.id }}
+                    </span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#e5f8f3] text-[#00433b]">
+                      {{ rec.tipo }}
+                    </span>
+                    <span class="text-[11px] text-[#3f4946]">
+                      • Turno {{ rec.turno }}
+                    </span>
+                  </div>
+                  <div class="font-bold text-xs text-[#0e1e1c] mt-1">
+                    {{ rec.modulo || 'Módulo ' + (rec.moduloNumero || 1) }}
+                  </div>
+                  <div class="text-[11px] text-[#3f4946]">
+                    Fecha inscripción: {{ rec.fechaHoraInicio || rec.fecha }}
+                    @if (rec.codigoComprobante) {
+                      <span> • Boucher: <strong>{{ rec.codigoComprobante }}</strong></span>
+                    }
+                  </div>
+                  <div class="text-[11px] font-semibold text-[#00433b] mt-0.5 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">point_of_sale</span>
+                    <span>Modalidad de Caja: <strong>{{ getModalidadCaja(rec) }}</strong></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <span
+                    class="text-[10px] font-bold px-2.5 py-1 rounded-full"
+                    [class]="
+                      rec.estado === 'PAGADO'
+                        ? 'bg-emerald-100 text-emerald-900'
+                        : rec.estado === 'PAGO PARCIAL'
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-red-100 text-red-900'
+                    "
+                  >
+                    {{ rec.estado }} (S/
+                    {{
+                      (
+                        rec.montoPagado ??
+                        (rec.estado === 'PAGADO' ? costoModulo : 0)
+                      ).toFixed(2)
+                    }})
+                  </span>
+                  @if (rec.estado === 'PAGADO' || rec.estado === 'PAGO PARCIAL') {
+                    <button
+                      type="button"
+                      (click)="downloadBoucherPdf(rec)"
+                      title="Descargar Boucher de Pago PDF de este módulo"
+                      class="p-1.5 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      <span class="material-symbols-outlined text-base">receipt_long</span>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    (click)="downloadMatriculaPdf(rec)"
+                    title="Descargar Ficha PDF de este módulo"
+                    class="p-1.5 rounded-lg bg-[#ffdf9e]/50 text-[#543d00] hover:bg-[#ffc641] cursor-pointer"
+                  >
+                    <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-[#eef5f3]">
+            <button
+              type="button"
+              (click)="downloadStudentHistoryPdf(histDni, studentHistoryRecords())"
+              class="px-4 py-2 rounded-lg text-xs font-bold bg-[#ffdf9e] text-[#281b00] hover:bg-[#ffc641] flex items-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+              Descargar Historial Académico Completo (PDF)
+            </button>
+            <button
+              type="button"
+              (click)="svc.studentHistoryDni.set(null)"
+              class="px-4 py-2 rounded-lg text-xs font-bold bg-[#00433b] text-white hover:bg-[#0d5c52] cursor-pointer"
+            >
+              Cerrar Historial
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 6: VER PERFIL CONSOLIDADO DEL ESTUDIANTE                            -->
+<!-- ========================================================================= -->
+@if (svc.viewingStudent(); as viewSt) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.viewingStudent.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-[#ffc641] text-[#281b00] flex items-center justify-center font-extrabold text-base"
+          >
+            {{ viewSt.nombres.charAt(0) }}{{ viewSt.apellidoPaterno.charAt(0) }}
+          </div>
+          <div>
+            <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+              Ficha Personal Consolidada del Estudiante
+            </span>
+            <h3 class="text-base font-extrabold">{{ viewSt.nombreCompleto }}</h3>
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="svc.viewingStudent.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs">
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">person</span>
+            1. Datos Personales de Identificación
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <span class="text-[#3f4946] block">Tipo / N° Documento:</span>
+              <span class="font-mono font-extrabold text-[#00433b] text-sm">
+                {{ viewSt.tipoDocumento }}: {{ viewSt.dni }}
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Nombres:</span>
+              <span class="font-bold text-[#0e1e1c]">{{ viewSt.nombres }}</span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Apellidos:</span>
+              <span class="font-bold text-[#0e1e1c]">{{ viewSt.apellidos }}</span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Fecha de Nacimiento:</span>
+              <span class="font-semibold text-[#0e1e1c]">
+                {{ viewSt.fechaNacimiento }} ({{ viewSt.edad }} años)
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Sexo / Género:</span>
+              <span class="font-semibold text-[#0e1e1c]">{{ viewSt.sexo }}</span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Estado Civil:</span>
+              <span class="font-semibold text-[#0e1e1c]">{{ viewSt.estadoCivil }}</span>
+            </div>
+            <div class="col-span-2 sm:col-span-3">
+              <span class="text-[#3f4946] block">Grado de Instrucción:</span>
+              <span class="font-semibold text-[#0e1e1c]">
+                {{ viewSt.gradoInstruccion }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">contact_phone</span>
+            2. Contacto y Ubicación Domiciliaria
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <span class="text-[#3f4946] block">Teléfono / Celular:</span>
+              <span class="font-bold text-[#0e1e1c]">{{ viewSt.telefono }}</span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Correo Electrónico:</span>
+              <span class="font-semibold text-[#0e1e1c] break-all">
+                {{ viewSt.email }}
+              </span>
+            </div>
+            <div class="sm:col-span-2">
+              <span class="text-[#3f4946] block">Dirección Domiciliaria:</span>
+              <span class="font-semibold text-[#0e1e1c]">
+                {{ viewSt.domicilio }} ({{ viewSt.distrito }} - {{ viewSt.provincia }} -
+                {{ viewSt.departamento }})
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">school</span>
+            3. Información Académica y Progresión ({{ viewSt.totalMatriculas }} Módulos)
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#e5f8f3]/50 p-4 rounded-xl border border-[#00433b]/20">
+            <div class="col-span-2">
+              <span class="text-[#3f4946] block">Especialidad Técnica:</span>
+              <span class="font-extrabold text-[#00433b] text-sm">
+                {{ viewSt.carrera }}
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Turno / Periodo:</span>
+              <span class="font-bold text-[#0e1e1c]">
+                {{ viewSt.turno }} ({{ viewSt.periodo }})
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Cód. 1ra Matrícula:</span>
+              <span class="font-mono font-bold text-[#00433b]">
+                {{ viewSt.codigoPrimeraMatricula }}
+              </span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Último Módulo Inscrito:</span>
+              <span class="font-bold text-[#543d00]">{{ viewSt.ultimoModulo }}</span>
+            </div>
+            <div>
+              <span class="text-[#3f4946] block">Estado General:</span>
+              <span
+                class="font-extrabold"
+                [class]="
+                  viewSt.tienePendiente ? 'text-amber-700' : 'text-emerald-700'
+                "
+              >
+                {{ viewSt.tienePendiente ? 'Con Saldo / Pendiente' : 'Al Día en Caja' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-[#eef5f3]">
+          <button
+            type="button"
+            (click)="downloadStudentHistoryPdf(viewSt.dni, viewSt.matriculas)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#ffdf9e] text-[#281b00] hover:bg-[#ffc641] flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-base">picture_as_pdf</span>
+            Descargar Expediente / Historial PDF
+          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="svc.viewingStudent.set(null); svc.editingStudent.set(viewSt)"
+              class="px-4 py-2 rounded-lg font-bold bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-base">edit</span>
+              Editar Datos
+            </button>
+            <button
+              type="button"
+              (click)="svc.viewingStudent.set(null)"
+              class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] hover:bg-[#dfeae7] cursor-pointer"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ========================================================================= -->
+<!-- MODAL 7: EDITAR DATOS DEL ESTUDIANTE (TODOS LOS DATOS COMPLETOS)          -->
+<!-- ========================================================================= -->
+@if (svc.editingStudent(); as editSt) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="svc.editingStudent.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fade-in"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+            Actualización Integral de Ficha Personal (DNI: {{ editSt.dni }})
+          </span>
+          <h3 class="text-base font-extrabold">Editar Todos los Datos del Estudiante</h3>
+        </div>
+        <button
+          type="button"
+          (click)="svc.editingStudent.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form
+        (submit)="handleSaveStudentEdit($event)"
+        class="p-6 space-y-5 max-h-[82vh] overflow-y-auto text-xs"
+      >
+        <!-- 1. Datos Personales -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">person</span>
+            1. Datos Personales de Identificación
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Tipo de Documento</label>
+              <select
+                [ngModel]="editStudentForm().tipoDocumento"
+                (ngModelChange)="updateEditStudentField('tipoDocumento', $event)"
+                name="stTipoDoc"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="DNI">DNI (8 dígitos)</option>
+                <option value="Carnet de Extranjería">Carnet de Extranjería</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">N° Documento (DNI) *</label>
+              <input
+                type="text"
+                maxlength="12"
+                [ngModel]="editStudentForm().dni"
+                (ngModelChange)="updateEditStudentField('dni', $event)"
+                name="stDni"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono font-bold"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Fecha de Nacimiento</label>
+              <input
+                type="date"
+                [ngModel]="editStudentForm().fechaNacimiento"
+                (ngModelChange)="updateEditStudentField('fechaNacimiento', $event)"
+                name="stFechaNac"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Apellido Paterno *</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().apellidoPaterno"
+                (ngModelChange)="updateEditStudentField('apellidoPaterno', $event)"
+                name="stApePat"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Apellido Materno</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().apellidoMaterno"
+                (ngModelChange)="updateEditStudentField('apellidoMaterno', $event)"
+                name="stApeMat"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Nombres Completos *</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().nombres"
+                (ngModelChange)="updateEditStudentField('nombres', $event)"
+                name="stNombres"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Edad (Años)</label>
+              <input
+                type="number"
+                min="14"
+                max="99"
+                [ngModel]="editStudentForm().edad"
+                (ngModelChange)="updateEditStudentField('edad', +$event)"
+                name="stEdad"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Sexo / Género</label>
+              <select
+                [ngModel]="editStudentForm().sexo"
+                (ngModelChange)="updateEditStudentField('sexo', $event)"
+                name="stSexo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Estado Civil</label>
+              <select
+                [ngModel]="editStudentForm().estadoCivil"
+                (ngModelChange)="updateEditStudentField('estadoCivil', $event)"
+                name="stEstadoCivil"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Soltero(a)">Soltero(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="Conviviente">Conviviente</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viudo(a)">Viudo(a)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Grado de Instrucción *</label>
+              <select
+                [ngModel]="editStudentForm().gradoInstruccion"
+                (ngModelChange)="updateEditStudentField('gradoInstruccion', $event)"
+                name="stGrado"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Secundaria Completa">Secundaria Completa</option>
+                <option value="Secundaria Incompleta">Secundaria Incompleta</option>
+                <option value="Primaria Completa">Primaria Completa</option>
+                <option value="Superior Técnica Incompleta">Superior Técnica Incompleta</option>
+                <option value="Superior Técnica Completa">Superior Técnica Completa</option>
+                <option value="Superior Universitaria Incompleta">Superior Universitaria Incompleta</option>
+                <option value="Superior Universitaria Completa">Superior Universitaria Completa</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Contacto y Ubicación Domiciliaria -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">contact_phone</span>
+            2. Contacto y Ubicación Domiciliaria
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Teléfono / Celular *</label>
+              <input
+                type="text"
+                maxlength="9"
+                [ngModel]="editStudentForm().telefono"
+                (ngModelChange)="updateEditStudentField('telefono', $event)"
+                name="stTelefono"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Correo Electrónico</label>
+              <input
+                type="email"
+                [ngModel]="editStudentForm().email"
+                (ngModelChange)="updateEditStudentField('email', $event)"
+                name="stEmail"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-[#0e1e1c] mb-1">Dirección Domiciliaria</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().domicilio"
+                (ngModelChange)="updateEditStudentField('domicilio', $event)"
+                name="stDomicilio"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Departamento / Región</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().departamento"
+                (ngModelChange)="updateEditStudentField('departamento', $event)"
+                name="stDep"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Provincia</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().provincia"
+                (ngModelChange)="updateEditStudentField('provincia', $event)"
+                name="stProv"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Distrito</label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().distrito"
+                (ngModelChange)="updateEditStudentField('distrito', $event)"
+                name="stDist"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Datos Académicos -->
+        <div>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] mb-2.5 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">school</span>
+            3. Información Académica Principal
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#f4fBF8] p-4 rounded-xl border border-[#bec9c5]/40">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Especialidad Técnica Principal
+              </label>
+              <select
+                [ngModel]="editStudentForm().carrera"
+                (ngModelChange)="updateEditStudentField('carrera', $event)"
+                name="stCarrera"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+              >
+                @for (c of careers; track c.id) {
+                  <option [value]="c.nombre">{{ c.nombre }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Módulo Formativo *
+              </label>
+              <select
+                [ngModel]="editStudentForm().modulo"
+                (ngModelChange)="updateEditStudentField('modulo', $event)"
+                name="stModulo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              >
+                <option value="Módulo 1">Módulo 1</option>
+                <option value="Módulo 2">Módulo 2</option>
+                <option value="Módulo 3">Módulo 3</option>
+                <option value="Módulo 4">Módulo 4</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Turno Oficial
+              </label>
+              <select
+                [ngModel]="editStudentForm().turno"
+                (ngModelChange)="updateEditStudentField('turno', $event)"
+                name="stTurno"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              >
+                <option value="Mañana">Mañana (08:00 am - 01:00 pm)</option>
+                <option value="Tarde">Tarde (01:00 pm - 06:00 pm)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#0e1e1c] mb-1">
+                Periodo Académico
+              </label>
+              <input
+                type="text"
+                [ngModel]="editStudentForm().periodo"
+                (ngModelChange)="updateEditStudentField('periodo', $event)"
+                name="stPeriodo"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#eef5f3]">
+          <button
+            type="button"
+            (click)="svc.editingStudent.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white hover:bg-[#0d5c52] cursor-pointer"
+          >
+            Guardar Cambios del Estudiante
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

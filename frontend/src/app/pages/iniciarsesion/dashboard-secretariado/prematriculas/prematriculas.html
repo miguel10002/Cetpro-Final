@@ -1,0 +1,270 @@
+<!-- Vista del Tab 5: Prematrículas (Tailwind CSS) -->
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full mb-4">
+  <div
+    class="bg-white p-4 rounded-2xl shadow-xs border border-[#bec9c5]/30 flex flex-wrap items-center justify-between gap-3 text-xs"
+  >
+    <div class="flex items-center gap-2 flex-1 min-w-[260px]">
+      <div class="relative w-full">
+        <span
+          class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-base"
+        >
+          search
+        </span>
+        <input
+          type="text"
+          [ngModel]="svc.searchTerm()"
+          (ngModelChange)="svc.searchTerm.set($event)"
+          placeholder="Buscar por Código (MAT-2026-...), Estudiante, DNI o Módulo..."
+          class="w-full h-10 pl-9 pr-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+        />
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <select
+        [ngModel]="svc.filterCareer()"
+        (ngModelChange)="svc.filterCareer.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todas las Carreras ({{ careerCountsForSelect().total }})</option>
+        @for (c of careerCountsForSelect().counts; track c.id) {
+          <option [value]="c.nombre">{{ c.nombre }} ({{ c.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterModulo()"
+        (ngModelChange)="svc.filterModulo.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todos los Módulos ({{ moduloCountsForSelect().total }})</option>
+        @for (mod of moduloCountsForSelect().counts; track mod.nombre) {
+          <option [value]="mod.nombre">{{ mod.nombre }} ({{ mod.count }})</option>
+        }
+      </select>
+
+      <select
+        [ngModel]="svc.filterTurno()"
+        (ngModelChange)="svc.filterTurno.set($event)"
+        class="h-10 px-3 rounded-xl bg-[#f8fcfb] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+      >
+        <option value="all">Todos los Turnos ({{ turnoCountsForSelect().total }})</option>
+        @for (t of turnoCountsForSelect().counts; track t.nombre) {
+          <option [value]="t.nombre">{{ t.nombre }} ({{ t.count }})</option>
+        }
+      </select>
+
+      @if (
+        svc.searchTerm() ||
+        svc.filterCareer() !== 'all' ||
+        svc.filterModulo() !== 'all' ||
+        svc.filterTurno() !== 'all' ||
+        svc.filterStatus() !== 'all'
+      ) {
+        <button
+          type="button"
+          (click)="svc.clearFilters()"
+          class="px-3 py-2 text-xs text-red-600 hover:underline font-semibold cursor-pointer"
+        >
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
+  <div class="bg-white rounded-2xl shadow-xs border border-[#bec9c5]/30 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr
+            class="bg-[#f2f8f6] border-b border-[#bec9c5]/30 text-[#00433b] font-bold uppercase tracking-wider"
+          >
+            <th class="py-3.5 px-4">Código</th>
+            <th class="py-3.5 px-4">Estudiante</th>
+            <th class="py-3.5 px-4">DNI</th>
+            <th class="py-3.5 px-4">Carrera / Módulo</th>
+            <th class="py-3.5 px-4">Turno</th>
+            <th class="py-3.5 px-4">Pago (S/ {{ costoModulo.toFixed(2) }})</th>
+            <th class="py-3.5 px-4">Estado</th>
+            <th class="py-3.5 px-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#bec9c5]/20">
+          @if (filteredData().length === 0) {
+            <tr>
+              <td colspan="8" class="py-12 text-center text-gray-500">
+                No se encontraron registros con los criterios seleccionados.
+              </td>
+            </tr>
+          } @else {
+            @for (m of filteredData(); track m.id) {
+              @let infoPlazo = getPlazoInfo(m);
+              @let fullPaid = isFullPaid(m);
+              @let partialPaid = isPartialPaid(m);
+              @let montoPagado = getMontoPagado(m);
+              @let saldo = getSaldo(m);
+              <tr class="hover:bg-[#ebfdf9]/60 transition-colors">
+                <td class="py-3.5 px-4 font-mono font-bold text-[#00433b]">
+                  <div>{{ m.id }}</div>
+                  @if (m.reciboCaja) {
+                    <span class="text-[10px] text-emerald-700 font-semibold block">
+                      {{ m.reciboCaja }}
+                    </span>
+                  }
+                </td>
+
+                <td class="py-3.5 px-4 font-semibold text-[#0e1e1c]">
+                  <button
+                    type="button"
+                    (click)="svc.studentHistoryDni.set(m.dni)"
+                    class="hover:text-[#00433b] hover:underline text-left cursor-pointer"
+                    title="Ver historial modular completo del estudiante"
+                  >
+                    {{ m.nombre }}
+                  </button>
+                </td>
+
+                <td class="py-3.5 px-4 font-mono text-[#3f4946]">
+                  <button
+                    type="button"
+                    (click)="svc.studentHistoryDni.set(m.dni)"
+                    class="bg-[#ebfdf9] hover:bg-[#cefaee] px-2 py-0.5 rounded-md text-[#00433b] font-bold transition cursor-pointer"
+                  >
+                    {{ m.dni }}
+                  </button>
+                </td>
+
+                <td class="py-3.5 px-4 text-[#3f4946] max-w-[210px]">
+                  <div class="truncate font-semibold text-[#0e1e1c]" [title]="m.carrera">
+                    {{ m.carrera }}
+                  </div>
+                  <span
+                    class="px-2 py-0.5 rounded-md bg-[#cefaee] text-[#00433b] font-bold text-[10px] inline-block mt-0.5"
+                  >
+                    {{ m.modulo || 'Módulo ' + (m.moduloNumero || 1) }}
+                  </span>
+                </td>
+
+                <td class="py-3.5 px-4 text-[#3f4946] font-medium">{{ getTurno(m.turno) }}</td>
+
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-[#00433b]">
+                    S/ {{ montoPagado.toFixed(2) }}
+                    <span class="text-[10px] text-slate-400">/ {{ getCostoRegistro(m).toFixed(2) }}</span>
+                  </div>
+                  @if (saldo > 0) {
+                    <span class="text-[10px] text-amber-700 font-semibold block">
+                      Saldo: S/ {{ saldo.toFixed(2) }}
+                    </span>
+                  } @else {
+                    <span class="text-[10px] text-emerald-700 font-semibold block">
+                      100% Cancelado
+                    </span>
+                  }
+                </td>
+
+                <td class="py-3.5 px-4">
+                  @if (fullPaid) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#dcfce7] text-[#15803d] border border-[#bbf7d0]"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#15803d]"></span>
+                      Pagado (100%)
+                    </span>
+                  } @else if (partialPaid) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-sky-700"></span>
+                      Pago parcial (50%)
+                    </span>
+                  } @else if (infoPlazo.estaVencida) {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-rose-700"></span>
+                      Vencida (Plazo 5d)
+                    </span>
+                  } @else {
+                    <span
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#fef9c3] text-[#a16207] border border-[#fef08a]"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#a16207]"></span>
+                      Pendiente de pago
+                    </span>
+                  }
+                </td>
+
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1 justify-end flex-wrap">
+                    @if (!fullPaid) {
+                      <button
+                        type="button"
+                        (click)="svc.confirmPaymentRecord.set(m)"
+                        class="px-2.5 py-1.5 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-bold text-[11px] flex items-center gap-1 transition cursor-pointer shadow-xs"
+                        title="Registrar pago presencial en caja (50%, 100% o Saldo)"
+                      >
+                        <span class="material-symbols-outlined text-xs">payments</span>
+                        <span>{{ partialPaid ? 'Completar 50%' : 'Registrar pago' }}</span>
+                      </button>
+                    }
+
+                    @if (fullPaid || partialPaid) {
+                      <button
+                        type="button"
+                        (click)="descargarBoucher(m)"
+                        class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] flex items-center gap-1 transition cursor-pointer"
+                        title="Descargar Boucher / Comprobante de Pago en PDF"
+                      >
+                        <span class="material-symbols-outlined text-xs">receipt_long</span>
+                        <span>Boucher</span>
+                      </button>
+                    }
+
+                    <button
+                      type="button"
+                      (click)="svc.viewingRecord.set(m)"
+                      class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                      title="Ver detalle completo"
+                    >
+                      <span class="material-symbols-outlined text-base">visibility</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="svc.editingRecord.set(m)"
+                      class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                      title="Editar matrícula"
+                    >
+                      <span class="material-symbols-outlined text-base">edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="openDeleteRecord(m)"
+                      class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition cursor-pointer"
+                      title="Marcar como eliminado (conserva historial en Retirados y Eliminados)"
+                    >
+                      <span class="material-symbols-outlined text-base">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="py-3.5 px-4 bg-[#f8fcfb] border-t border-[#bec9c5]/30 flex flex-col sm:flex-row items-center justify-between text-xs text-[#3f4946] gap-2"
+    >
+      <span>Mostrando {{ filteredData().length }} registros en esta vista</span>
+      <span class="font-semibold text-[#00433b]">
+        CETPRO La Libertad - Sede Central Jr. Alto Perú 285, Ayacucho
+      </span>
+    </div>
+  </div>
+</section>

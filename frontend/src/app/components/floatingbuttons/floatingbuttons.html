@@ -1,0 +1,45 @@
+<div
+  class="fixed bottom-6 right-5 sm:bottom-7 sm:right-7 z-40 flex flex-col items-end gap-3 no-print"
+  role="region"
+  aria-label="Canales de atención rápida"
+>
+  <!-- Botón Flotante Oficial de Facebook -->
+  <a
+    [href]="facebookUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Página Oficial de Facebook de CETPRO La Libertad"
+    title="Visitar Facebook Oficial"
+    class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(24,119,242,0.45)] hover:shadow-[0_6px_22px_rgba(24,119,242,0.65)] transition-all duration-300 hover:scale-110 active:scale-95 group relative"
+  >
+    <i class="fa-brands fa-facebook-f text-xl"></i>
+
+    <span
+      class="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-slate-900/90 text-white text-[11px] font-semibold rounded-lg shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none hidden sm:block"
+    >
+      Facebook Oficial
+    </span>
+  </a>
+
+  <!-- Botón Flotante Oficial de WhatsApp (Número directo 908911594) -->
+  <a
+    [href]="whatsappUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Abrir chat de WhatsApp con CETPRO La Libertad (908911594)"
+    title="Chatear por WhatsApp (908911594)"
+    class="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white flex items-center justify-center shadow-[0_4px_18px_rgba(37,211,102,0.5)] hover:shadow-[0_6px_24px_rgba(37,211,102,0.7)] transition-all duration-300 hover:scale-110 active:scale-95 group relative"
+  >
+    <span
+      class="absolute inset-0 rounded-full bg-[#25D366] opacity-35 animate-ping pointer-events-none"
+    ></span>
+
+    <i class="fa-brands fa-whatsapp text-3xl relative z-10"></i>
+
+    <span
+      class="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-slate-900/90 text-white text-[11px] font-semibold rounded-lg shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none hidden sm:block"
+    >
+      WhatsApp: 908911594
+    </span>
+  </a>
+</div>

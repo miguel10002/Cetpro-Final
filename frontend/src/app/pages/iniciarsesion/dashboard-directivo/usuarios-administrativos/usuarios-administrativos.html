@@ -1,0 +1,356 @@
+<div class="bg-white rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,67,59,0.06)] border border-[#bec9c5]/40 space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#bec9c5]/30">
+    <div>
+      <h3 class="text-base font-extrabold text-[#00433b] flex items-center gap-2">
+        <span class="material-symbols-outlined text-xl">manage_accounts</span>
+        5. Usuarios Administrativos (Cuentas para Secretarias)
+      </h3>
+      <p class="text-xs text-[#3f4946] mt-0.5">
+        Cree cuentas para las secretarias asignándoles usuario y contraseña. También puede editar, activar, desactivar o eliminar dichas cuentas.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openNewUserModal()"
+      class="bg-[#00433b] hover:bg-[#0d5c52] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer self-start sm:self-auto shadow-xs"
+    >
+      <span class="material-symbols-outlined text-base">person_add</span>
+      <span>Crear Cuenta de Secretaria</span>
+    </button>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="bg-[#f4fBF8] text-[#00433b] border-b border-[#bec9c5]/40">
+          <th class="py-3.5 px-4 font-extrabold">Secretaria / Personal</th>
+          <th class="py-3.5 px-4 font-extrabold">DNI / Cargo</th>
+          <th class="py-3.5 px-4 font-extrabold">Usuario Asignado</th>
+          <th class="py-3.5 px-4 font-extrabold">Contraseña</th>
+          <th class="py-3.5 px-4 font-extrabold">Turno</th>
+          <th class="py-3.5 px-4 font-extrabold">Estado</th>
+          <th class="py-3.5 px-4 font-extrabold text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#bec9c5]/30">
+        @for (u of svc.secretariaAccounts(); track u.id) {
+          <tr
+            class="transition-colors"
+            [class]="u.activo ? 'hover:bg-[#f4fBF8]/60' : 'bg-red-50/30 opacity-80'"
+          >
+            <td class="py-3.5 px-4">
+              <div class="font-extrabold text-[#0e1e1c]">{{ u.nombres }} {{ u.apellidos }}</div>
+              <div class="text-[11px] text-[#3f4946]">{{ u.email }}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-mono font-bold text-[#00433b]">DNI: {{ u.dni }}</div>
+              <div class="text-[11px] text-[#3f4946]">{{ u.cargo }}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-mono font-extrabold text-xs bg-[#e5f8f3] text-[#00433b] px-2.5 py-1 rounded-lg">
+                {{ u.usuario }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono font-bold text-[#0e1e1c]">
+                  {{ visiblePasswords()[u.id] ? u.password : '••••••••••' }}
+                </span>
+                <button
+                  type="button"
+                  (click)="togglePasswordVisibility(u.id)"
+                  class="text-[#3f4946] hover:text-[#00433b] cursor-pointer p-1"
+                  title="Mostrar u ocultar contraseña"
+                >
+                  <span class="material-symbols-outlined text-sm">
+                    {{ visiblePasswords()[u.id] ? 'visibility_off' : 'visibility' }}
+                  </span>
+                </button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-[#0e1e1c]">{{ u.turnoAsignado }}</td>
+            <td class="py-3.5 px-4">
+              <span
+                class="text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase"
+                [class]="
+                  u.activo
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-red-100 text-red-800'
+                "
+              >
+                {{ u.activo ? 'ACTIVA' : 'DESACTIVADA' }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  (click)="openEditUserModal(u)"
+                  class="px-2.5 py-1.5 rounded-lg bg-[#e5f8f3] text-[#00433b] hover:bg-[#c8f0e6] font-bold flex items-center gap-1 cursor-pointer"
+                  title="Editar usuario y contraseña"
+                >
+                  <span class="material-symbols-outlined text-sm">edit</span>
+                  <span>Editar</span>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="toggleUserActiveStatus(u)"
+                  class="px-2.5 py-1.5 rounded-lg font-bold flex items-center gap-1 cursor-pointer"
+                  [class]="
+                    u.activo
+                      ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                      : 'bg-emerald-700 text-white hover:bg-emerald-800'
+                  "
+                >
+                  <span class="material-symbols-outlined text-sm">
+                    {{ u.activo ? 'block' : 'check_circle' }}
+                  </span>
+                  <span>{{ u.activo ? 'Desactivar' : 'Activar' }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  (click)="deletingUserTarget.set(u)"
+                  class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 cursor-pointer"
+                  title="Eliminar cuenta de secretaria"
+                >
+                  <span class="material-symbols-outlined text-base">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: CREAR / EDITAR CUENTA DE SECRETARIA (USUARIO Y CONTRASEÑA) -->
+@if (showUserModal()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="showUserModal.set(false)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+            Control de Acceso Administrativo
+          </span>
+          <h3 class="text-base font-extrabold">
+            {{ isEditingUser() ? 'Editar Cuenta de Secretaria' : 'Crear Nueva Cuenta para Secretaria' }}
+          </h3>
+        </div>
+        <button
+          type="button"
+          (click)="showUserModal.set(false)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form (submit)="saveUser($event)" class="p-6 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Nombres *</label>
+            <input
+              type="text"
+              [ngModel]="userForm().nombres"
+              (ngModelChange)="updateUserField('nombres', $event)"
+              name="usrNombres"
+              placeholder="Ej. Ana Lucía"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              required
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Apellidos *</label>
+            <input
+              type="text"
+              [ngModel]="userForm().apellidos"
+              (ngModelChange)="updateUserField('apellidos', $event)"
+              name="usrApellidos"
+              placeholder="Ej. Rojas Cárdenas"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">N° DNI (8 dígitos)</label>
+            <input
+              type="text"
+              maxlength="8"
+              [ngModel]="userForm().dni"
+              (ngModelChange)="updateUserField('dni', $event)"
+              name="usrDni"
+              placeholder="45891230"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-mono font-bold"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Cargo en Secretaría</label>
+            <input
+              type="text"
+              [ngModel]="userForm().cargo"
+              (ngModelChange)="updateUserField('cargo', $event)"
+              name="usrCargo"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Turno Asignado</label>
+            <select
+              [ngModel]="userForm().turnoAsignado"
+              (ngModelChange)="updateUserField('turnoAsignado', $event)"
+              name="usrTurno"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+            >
+              <option value="Mañana">Mañana</option>
+              <option value="Tarde">Tarde</option>
+              <option value="Mañana y Tarde">Mañana y Tarde</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Credenciales de Acceso: Usuario y Contraseña -->
+        <div class="bg-[#e5f8f3]/70 border border-[#00433b]/20 rounded-xl p-4 space-y-3">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#00433b] flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">key</span>
+            Credenciales de Inicio de Sesión para la Secretaria
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-[#0e1e1c] mb-1">Usuario *</label>
+              <input
+                type="text"
+                [ngModel]="userForm().usuario"
+                (ngModelChange)="updateUserField('usuario', $event)"
+                name="usrUsuario"
+                placeholder="Ej. arojas"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono font-extrabold text-[#00433b]"
+                required
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-bold text-[#0e1e1c]">Contraseña *</label>
+                <button
+                  type="button"
+                  (click)="generateRandomPassword()"
+                  class="text-[10px] font-extrabold text-[#00433b] underline cursor-pointer"
+                >
+                  Generar clave
+                </button>
+              </div>
+              <input
+                type="text"
+                [ngModel]="userForm().password"
+                (ngModelChange)="updateUserField('password', $event)"
+                name="usrPassword"
+                placeholder="Ej. Cetpro2026"
+                class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2 font-mono font-extrabold text-[#0e1e1c]"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Correo Institucional</label>
+            <input
+              type="email"
+              [ngModel]="userForm().email"
+              (ngModelChange)="updateUserField('email', $event)"
+              name="usrEmail"
+              placeholder="secretaria@cetprolalibertad.edu.pe"
+              class="w-full bg-white border border-[#bec9c5] rounded-lg px-3 py-2"
+            />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 font-bold text-[#00433b] cursor-pointer">
+          <input
+            type="checkbox"
+            [ngModel]="userForm().activo"
+            (ngModelChange)="updateUserField('activo', $event)"
+            name="usrActivo"
+            class="w-4 h-4 accent-[#00433b]"
+          />
+          Cuenta activa y autorizada para iniciar sesión
+        </label>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#bec9c5]/30">
+          <button
+            type="button"
+            (click)="showUserModal.set(false)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white hover:bg-[#0d5c52] cursor-pointer"
+          >
+            {{ isEditingUser() ? 'Guardar Cambios' : 'Crear Cuenta de Secretaria' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- MODAL: CONFIRMAR ELIMINACIÓN DE CUENTA DE SECRETARIA -->
+@if (deletingUserTarget(); as delUsr) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="deletingUserTarget.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#ba1a1a] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Eliminar Cuenta de Secretaria</h3>
+        <button
+          type="button"
+          (click)="deletingUserTarget.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-xs">
+        <p class="text-[#0e1e1c]">
+          ¿Está seguro de eliminar permanentemente la cuenta administrativa de
+          <strong>{{ delUsr.nombres }} {{ delUsr.apellidos }}</strong> (Usuario:
+          <strong class="font-mono">{{ delUsr.usuario }}</strong>)?
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            (click)="deletingUserTarget.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="confirmDeleteUser()"
+            class="px-4 py-2 rounded-lg font-bold bg-[#ba1a1a] text-white hover:bg-[#93000a] cursor-pointer"
+          >
+            Sí, Eliminar Cuenta
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

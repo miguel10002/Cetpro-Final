@@ -1,0 +1,220 @@
+<div
+  class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-radial from-[#ebfdf9] via-[#e5f8f3] to-[#daece8]"
+>
+  <div
+    class="max-w-md w-full bg-white rounded-3xl p-8 sm:p-10 shadow-xl border border-[#bec9c5]/30 space-y-6"
+  >
+    <!-- Back to Home Link -->
+    <div class="flex justify-start">
+      <button
+        type="button"
+        (click)="navigateTo('/inicio')"
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#3f4946] hover:text-[#00433b] transition-colors cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-base">arrow_back</span>
+        <span>Volver al portal principal</span>
+      </button>
+    </div>
+
+    <!-- Header with Logo -->
+    <div class="text-center space-y-2">
+      <div
+        class="w-16 h-16 rounded-full mx-auto p-1 bg-white shadow-md border-2 border-[#00433b] flex items-center justify-center overflow-hidden"
+      >
+        <img
+          alt="CETPRO La Libertad"
+          class="w-full h-full rounded-full object-cover"
+          [src]="logo"
+        />
+      </div>
+      <span class="text-[11px] font-bold text-[#795900] uppercase tracking-wider block">
+        Portal Institucional de Gestión y Tesorería
+      </span>
+      <h2 class="text-2xl font-extrabold text-[#00433b]">CETPRO La Libertad</h2>
+      <p class="text-xs text-[#3f4946]">
+        Huamanga, Ayacucho • Acceso exclusivo para Secretaría y Directorado
+      </p>
+    </div>
+
+    <!-- Role Selector Tabs -->
+    <div>
+      <label class="block text-[11px] font-bold text-[#00433b] uppercase mb-1.5 text-center">
+        Selecciona el tipo de usuario administrativo
+      </label>
+      <div
+        class="grid grid-cols-2 gap-2 bg-[#ebfdf9] p-1.5 rounded-2xl border border-[#bec9c5]/40 text-xs font-bold text-center"
+      >
+        <button
+          type="button"
+          (click)="selectRole('secretaria')"
+          class="py-2.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          [ngClass]="
+            role() === 'secretaria'
+              ? 'bg-[#00433b] text-white shadow-md'
+              : 'text-[#3f4946] hover:text-[#00433b] hover:bg-white/60'
+          "
+        >
+          <span class="material-symbols-outlined text-base">badge</span>
+          <span>SECRETARÍA</span>
+        </button>
+        <button
+          type="button"
+          (click)="selectRole('directorado')"
+          class="py-2.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          [ngClass]="
+            role() === 'directorado'
+              ? 'bg-[#00433b] text-white shadow-md'
+              : 'text-[#3f4946] hover:text-[#00433b] hover:bg-white/60'
+          "
+        >
+          <span class="material-symbols-outlined text-base">school</span>
+          <span>DIRECTORADO</span>
+        </button>
+      </div>
+      <div class="mt-2 text-center">
+        <span
+          class="text-[11px] font-semibold text-[#0d5c52] bg-[#cefaee] px-2.5 py-1 rounded-full inline-block"
+        >
+          {{
+            role() === 'secretaria'
+              ? 'Secretaría Académica, Cobro en Caja y Matrículas'
+              : 'Dirección General y Supervisión Integral'
+          }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="handleLogin()" class="space-y-4">
+      @if (loginError(); as errMsg) {
+        <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 font-semibold flex items-start gap-2">
+          <span class="material-symbols-outlined text-base text-red-700 shrink-0">error</span>
+          <span>{{ errMsg }}</span>
+        </div>
+      }
+      <div>
+        <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+          Usuario o Correo Institucional
+        </label>
+        <div class="relative">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#6f7976] text-lg"
+          >
+            account_circle
+          </span>
+          <input
+            type="text"
+            name="email"
+            required
+            [(ngModel)]="email"
+            placeholder="usuario@cetprolalibertad.edu.pe"
+            class="w-full h-11 pl-10 pr-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b] font-medium"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">Contraseña</label>
+        <div class="relative">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#6f7976] text-lg"
+          >
+            lock
+          </span>
+          <input
+            [type]="showPassword() ? 'text' : 'password'"
+            name="password"
+            required
+            [(ngModel)]="password"
+            placeholder="••••••••••••"
+            class="w-full h-11 pl-10 pr-10 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+          />
+          <button
+            type="button"
+            (click)="togglePassword()"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6f7976] hover:text-[#00433b] cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-lg">
+              {{ showPassword() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-[#3f4946]">
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input
+            type="checkbox"
+            name="rememberMe"
+            [(ngModel)]="rememberMe"
+            class="rounded text-[#00433b] focus:ring-[#00433b]"
+          />
+          <span>Recordar sesión</span>
+        </label>
+        <span class="text-[#00433b] font-semibold text-[11px]">Acceso Seguro CETPRO</span>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loading()"
+        class="w-full py-3 rounded-xl bg-[#00433b] hover:bg-[#0d5c52] disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
+      >
+        @if (loading()) {
+          <span>Autenticando {{ role() === 'secretaria' ? 'Secretaría' : 'Directorado' }}...</span>
+        } @else {
+          <span class="material-symbols-outlined text-base">login</span>
+          <span>Ingresar como {{ role() === 'secretaria' ? 'SECRETARÍA' : 'DIRECTORADO' }}</span>
+        }
+      </button>
+    </form>
+
+    <!-- Divider -->
+    <div class="relative flex items-center justify-center">
+      <div class="border-t border-[#bec9c5]/30 w-full"></div>
+      <span class="bg-white px-3 text-[11px] text-[#6f7976] uppercase font-bold"
+        >O ingresar con</span
+      >
+    </div>
+
+    <!-- Google Workspace Button -->
+    <button
+      type="button"
+      (click)="handleGoogleLogin()"
+      class="w-full py-2.5 px-4 rounded-xl border border-[#bec9c5]/50 hover:bg-[#e5f8f3] text-xs font-bold text-[#0e1e1c] flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24">
+        <path
+          fill="#4285F4"
+          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.98 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+        />
+      </svg>
+      <span>Cuenta Institucional (&#64;cetprolalibertad.edu.pe)</span>
+    </button>
+
+    <!-- Footer info -->
+    <div class="pt-2 border-t border-[#bec9c5]/20 text-center">
+      <p class="text-[11px] text-[#3f4946]">
+        ¿Eres estudiante y deseas matricularte?
+        <button
+          type="button"
+          (click)="navigateTo('/matricula')"
+          class="text-[#00433b] font-bold hover:underline cursor-pointer"
+        >
+          Registra tu matrícula aquí
+        </button>
+      </p>
+    </div>
+  </div>
+</div>

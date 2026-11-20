@@ -1,0 +1,160 @@
+<div class="space-y-6">
+  <!-- Tarjeta Principal de Costo General por Módulo -->
+  <div class="bg-white rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,67,59,0.06)] border border-[#bec9c5]/40 space-y-5">
+    <div class="pb-4 border-b border-[#bec9c5]/30">
+      <h3 class="text-base font-extrabold text-[#00433b] flex items-center gap-2">
+        <span class="material-symbols-outlined text-xl">payments</span>
+        4. Parámetros de Costos de Matrícula por Módulo
+      </h3>
+      <p class="text-xs text-[#3f4946] mt-0.5">
+        Establezca o modifique el costo oficial de cada módulo formativo y las condiciones de pago parcial (50%).
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#f4fBF8] p-5 rounded-2xl border border-[#bec9c5]/50">
+      <div>
+        <label class="block text-xs font-extrabold text-[#00433b] mb-1">
+          Costo Base por Módulo (100% en S/) *
+        </label>
+        <input
+          type="number"
+          step="0.50"
+          min="1"
+          [ngModel]="costoBaseInput()"
+          (ngModelChange)="costoBaseInput.set($event)"
+          class="w-full bg-white border border-[#bec9c5] rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-[#00433b]"
+        />
+        <span class="text-[11px] text-emerald-800 font-semibold mt-1 block">
+          Pago Parcial 50% automático: S/ {{ (costoBaseInput() / 2).toFixed(2) }}
+        </span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-[#00433b] mb-1">
+          Plazo de Reserva sin Pago (Días)
+        </label>
+        <input
+          type="number"
+          min="1"
+          max="30"
+          [ngModel]="plazoDiasInput()"
+          (ngModelChange)="plazoDiasInput.set($event)"
+          class="w-full bg-white border border-[#bec9c5] rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-[#0e1e1c]"
+        />
+        <span class="text-[11px] text-[#3f4946] mt-1 block">
+          Días calendario antes de marcar como vencida.
+        </span>
+      </div>
+
+      <div class="flex flex-col justify-between">
+        <div>
+          <label class="block text-xs font-extrabold text-[#00433b] mb-1">
+            Modalidad de Pago Parcial (50%)
+          </label>
+          <label class="flex items-center gap-2 text-xs font-bold text-[#0e1e1c] mt-2 cursor-pointer">
+            <input
+              type="checkbox"
+              [ngModel]="permitirParcialInput()"
+              (ngModelChange)="permitirParcialInput.set($event)"
+              class="w-4 h-4 accent-[#00433b]"
+            />
+            Permitir aceptar matrícula con abono del 50%
+          </label>
+        </div>
+
+        <button
+          type="button"
+          (click)="handleSaveGeneralCostos()"
+          class="mt-3 bg-[#00433b] hover:bg-[#0d5c52] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+        >
+          <span class="material-symbols-outlined text-base">save</span>
+          <span>Aplicar Costo a Todos los Módulos</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Costo diferenciado por cada uno de los 4 Módulos -->
+    <div class="space-y-3">
+      <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#00433b]">
+        Costo Específico por Nivel Modular (Módulos 1 al 4)
+      </h4>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        @for (item of svc.costosConfig().costosPorModulo; track item.moduloNumero) {
+          <div class="p-4 rounded-xl border border-[#bec9c5]/50 bg-white space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#00433b]">
+                Módulo {{ item.moduloNumero }}
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                50%: S/ {{ item.pagoParcial50.toFixed(2) }}
+              </span>
+            </div>
+            <p class="text-[11px] text-[#3f4946] line-clamp-1">{{ item.nombreModulo }}</p>
+            <div class="pt-1">
+              <label class="block text-[10px] font-bold text-[#3f4946] mb-1">
+                Costo Total (S/):
+              </label>
+              <input
+                type="number"
+                step="0.50"
+                [ngModel]="item.costoTotal"
+                (change)="updateIndividualModuloCost(item.moduloNumero, $any($event.target).value)"
+                class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-1.5 text-xs font-extrabold text-[#00433b]"
+              />
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Costos por Especialidad / Carrera -->
+  <div class="bg-white rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,67,59,0.06)] border border-[#bec9c5]/40 space-y-4">
+    <div>
+      <h4 class="text-sm font-extrabold text-[#00433b]">
+        Costo de Matrícula por Especialidad Técnica
+      </h4>
+      <p class="text-xs text-[#3f4946]">
+        Puede ajustar el costo por módulo de una carrera específica si requiere tarifa diferenciada.
+      </p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="bg-[#f4fBF8] text-[#00433b] border-b border-[#bec9c5]/40">
+            <th class="py-3 px-4 font-extrabold">N°</th>
+            <th class="py-3 px-4 font-extrabold">Carrera / Especialidad Técnica</th>
+            <th class="py-3 px-4 font-extrabold">Módulos</th>
+            <th class="py-3 px-4 font-extrabold">Pago Parcial (50%)</th>
+            <th class="py-3 px-4 font-extrabold">Costo por Módulo (100%)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#bec9c5]/30">
+          @for (c of svc.careersConfig(); track c.id) {
+            <tr class="hover:bg-[#f4fBF8]/60">
+              <td class="py-3 px-4 font-mono font-bold text-[#00433b]">#{{ c.numero }}</td>
+              <td class="py-3 px-4 font-bold text-[#0e1e1c]">{{ c.nombre }}</td>
+              <td class="py-3 px-4 text-[#3f4946]">{{ (c.modulosConfig || []).length }} módulos</td>
+              <td class="py-3 px-4 font-bold text-amber-800">
+                S/ {{ ((c.costoModulo || svc.costoModuloActual()) / 2).toFixed(2) }}
+              </td>
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-[#00433b]">S/</span>
+                  <input
+                    type="number"
+                    step="0.50"
+                    [ngModel]="c.costoModulo || svc.costoModuloActual()"
+                    (change)="updateCareerSpecificCost(c, $any($event.target).value)"
+                    class="w-28 bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-2.5 py-1.5 font-extrabold text-[#00433b]"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

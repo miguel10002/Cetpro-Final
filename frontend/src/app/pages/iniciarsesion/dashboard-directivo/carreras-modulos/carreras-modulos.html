@@ -1,0 +1,539 @@
+<div class="bg-white rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,67,59,0.06)] border border-[#bec9c5]/40 space-y-5">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#bec9c5]/30">
+    <div>
+      <h3 class="text-base font-extrabold text-[#00433b] flex items-center gap-2">
+        <span class="material-symbols-outlined text-xl">school</span>
+        2. Gestión de Carreras Técnicas y Módulos Formativos
+      </h3>
+      <p class="text-xs text-[#3f4946] mt-0.5">
+        Registre nuevas especialidades, edite su información o módulos, y active o desactive su disponibilidad para la matrícula.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="relative">
+        <span class="material-symbols-outlined text-base text-[#3f4946] absolute left-3 top-1/2 -translate-y-1/2">
+          search
+        </span>
+        <input
+          type="text"
+          [ngModel]="searchCareerConfig()"
+          (ngModelChange)="searchCareerConfig.set($event)"
+          placeholder="Buscar carrera o categoría..."
+          class="pl-9 pr-3 py-2 rounded-xl bg-[#f4fBF8] border border-[#bec9c5] text-xs font-medium text-[#0e1e1c] w-56"
+        />
+      </div>
+
+      <button
+        type="button"
+        (click)="openNewCareerModal()"
+        class="bg-[#00433b] hover:bg-[#0d5c52] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer shadow-xs"
+      >
+        <span class="material-symbols-outlined text-base">add_circle</span>
+        <span>Registrar Nueva Carrera</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabla / Tarjetas de Carreras y sus Módulos -->
+  <div class="space-y-4">
+    @for (c of filteredCareers(); track c.id) {
+      <div
+        class="rounded-2xl border transition-all p-4 sm:p-5"
+        [class]="
+          c.activa !== false
+            ? 'border-[#bec9c5]/60 bg-white'
+            : 'border-red-200 bg-red-50/30 opacity-80'
+        "
+      >
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#e5f8f3] text-[#00433b] flex items-center justify-center font-extrabold text-sm shrink-0">
+              #{{ c.numero }}
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-sm sm:text-base font-extrabold text-[#00433b]">
+                  {{ c.nombre }}
+                </h4>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#e5f8f3] text-[#00433b]">
+                  {{ c.badge }}
+                </span>
+                <span
+                  class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase"
+                  [class]="
+                    c.activa !== false
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-red-100 text-red-800'
+                  "
+                >
+                  {{ c.activa !== false ? 'ACTIVA' : 'DESACTIVADA' }}
+                </span>
+              </div>
+              <p class="text-xs text-[#3f4946] mt-1 line-clamp-2">{{ c.summary }}</p>
+              <div class="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-[#3f4946] font-semibold">
+                <span>Duración: <strong class="text-[#0e1e1c]">{{ c.horas }}</strong></span>
+                <span>Vacantes por turno: <strong class="text-[#0e1e1c]">{{ c.cupoTotal }} cupos</strong></span>
+                <span>Costo por módulo: <strong class="text-emerald-700">S/ {{ (c.costoModulo || svc.costoModuloActual()).toFixed(2) }}</strong></span>
+                <span>Módulos registrados: <strong class="text-[#00433b]">{{ (c.modulosConfig || []).length }} módulos</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              (click)="openModulosManager(c)"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#ffdf9e] text-[#281b00] hover:bg-[#ffc641] flex items-center gap-1.5 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-base">view_list</span>
+              <span>Administrar Módulos ({{ (c.modulosConfig || []).length }})</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="openEditCareerModal(c)"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-[#e5f8f3] text-[#00433b] hover:bg-[#c8f0e6] flex items-center gap-1 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-base">edit</span>
+              <span>Editar Carrera</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="toggleCareerStatus(c)"
+              class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+              [class]="
+                c.activa !== false
+                  ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                  : 'bg-emerald-700 text-white hover:bg-emerald-800'
+              "
+            >
+              <span class="material-symbols-outlined text-base">
+                {{ c.activa !== false ? 'visibility_off' : 'check_circle' }}
+              </span>
+              <span>{{ c.activa !== false ? 'Desactivar' : 'Activar' }}</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="deleteCareer(c)"
+              class="px-3 py-2 rounded-xl text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 flex items-center gap-1 cursor-pointer transition-colors"
+              title="Eliminar carrera"
+            >
+              <span class="material-symbols-outlined text-base">delete</span>
+              <span>Eliminar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista previa rápida de los módulos de la carrera -->
+        <div class="mt-3.5 pt-3 border-t border-[#bec9c5]/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          @for (mod of c.modulosConfig || []; track mod.numero) {
+            <div
+              class="px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2"
+              [class]="
+                mod.activo
+                  ? 'bg-[#f4fBF8] border-[#bec9c5]/40 text-[#0e1e1c]'
+                  : 'bg-slate-100 border-slate-300 text-slate-500 line-through'
+              "
+            >
+              <div class="truncate">
+                <span class="font-extrabold text-[#00433b] block">Módulo {{ mod.numero }}</span>
+                <span class="text-[11px] truncate block" [title]="mod.nombre">{{ mod.nombre }}</span>
+              </div>
+              <span
+                class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
+                [class]="mod.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'"
+              >
+                {{ mod.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR / EDITAR CARRERA TÉCNICA -->
+@if (showCareerModal()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="showCareerModal.set(false)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">
+          {{ isEditingCareer() ? 'Editar Carrera Técnica' : 'Registrar Nueva Carrera Técnica' }}
+        </h3>
+        <button
+          type="button"
+          (click)="showCareerModal.set(false)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form (submit)="saveCareer($event)" class="p-6 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">N° Orden</label>
+            <input
+              type="number"
+              [ngModel]="careerForm().numero"
+              (ngModelChange)="updateCareerField('numero', $event)"
+              name="carNum"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+            />
+          </div>
+          <div class="col-span-2">
+            <label class="block font-bold text-[#0e1e1c] mb-1">Categoría *</label>
+            <select
+              [ngModel]="careerForm().category"
+              (ngModelChange)="updateCareerField('category', $event)"
+              name="carCat"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-semibold"
+            >
+              <option value="computacion">Computación y Tecnología</option>
+              <option value="gastronomia">Gastronomía y Panadería</option>
+              <option value="belleza">Belleza y Estética</option>
+              <option value="servicios">Servicios y Gestión</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Nombre de la Carrera / Especialidad *</label>
+          <input
+            type="text"
+            [ngModel]="careerForm().nombre"
+            (ngModelChange)="updateCareerField('nombre', $event)"
+            name="carNombre"
+            placeholder="Ej. Mantenimiento de Sistemas Electrónicos"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+            required
+          />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Horas Totales</label>
+            <input
+              type="text"
+              [ngModel]="careerForm().horas"
+              (ngModelChange)="updateCareerField('horas', $event)"
+              name="carHoras"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Vacantes / Cupo</label>
+            <input
+              type="number"
+              [ngModel]="careerForm().cupoTotal"
+              (ngModelChange)="updateCareerField('cupoTotal', $event)"
+              name="carCupo"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Costo Módulo (S/)</label>
+            <input
+              type="number"
+              step="0.50"
+              [ngModel]="careerForm().costoModulo"
+              (ngModelChange)="updateCareerField('costoModulo', $event)"
+              name="carCosto"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold text-emerald-800"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">URL de la Imagen de Portada *</label>
+          <div class="flex items-center gap-3">
+            <input
+              type="url"
+              [ngModel]="careerForm().imagen"
+              (ngModelChange)="updateCareerField('imagen', $event)"
+              name="carImagen"
+              placeholder="https://images.unsplash.com/... o enlace de imagen"
+              class="flex-1 bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-mono text-xs"
+              required
+            />
+            @if (careerForm().imagen) {
+              <div class="w-12 h-10 rounded-lg overflow-hidden border border-[#bec9c5] shrink-0 bg-slate-100 flex items-center justify-center">
+                <img
+                  [src]="careerForm().imagen"
+                  alt="Vista previa"
+                  class="w-full h-full object-cover"
+                  (error)="updateCareerField('imagen', 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=800&q=80')"
+                />
+              </div>
+            }
+          </div>
+          <p class="text-[10px] text-[#3f4946] mt-1">
+            Esta imagen se mostrará automáticamente en las tarjetas de la página web principal y en el catálogo público de especialidades.
+          </p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Resumen de la Especialidad</label>
+          <textarea
+            rows="2"
+            [ngModel]="careerForm().summary"
+            (ngModelChange)="updateCareerField('summary', $event)"
+            name="carSummary"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Campo Laboral</label>
+          <input
+            type="text"
+            [ngModel]="careerForm().laboral"
+            (ngModelChange)="updateCareerField('laboral', $event)"
+            name="carLaboral"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2"
+          />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#bec9c5]/30">
+          <button
+            type="button"
+            (click)="showCareerModal.set(false)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white hover:bg-[#0d5c52] cursor-pointer"
+          >
+            Guardar Carrera
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- MODAL: ADMINISTRAR MÓDULOS DE UNA CARRERA -->
+@if (activeCareerModulosObj(); as carMod) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="selectedCareerForModulos.set(null)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[#a5f2e4] font-bold block">
+            Gestión de Módulos Formativos por Especialidad
+          </span>
+          <h3 class="text-base font-extrabold">{{ carMod.nombre }}</h3>
+        </div>
+        <button
+          type="button"
+          (click)="selectedCareerForModulos.set(null)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[#3f4946]">
+            Módulos configurados ({{ (carMod.modulosConfig || []).length }})
+          </span>
+          <button
+            type="button"
+            (click)="openNewModuloModal(carMod)"
+            class="bg-[#00433b] text-white font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-sm">add_circle</span>
+            <span>Registrar Nuevo Módulo</span>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          @for (mod of carMod.modulosConfig || []; track mod.numero) {
+            <div
+              class="p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              [class]="
+                mod.activo
+                  ? 'border-[#bec9c5]/60 bg-[#f4fBF8]'
+                  : 'border-red-200 bg-red-50/40 opacity-75'
+              "
+            >
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-[#00433b]">Módulo {{ mod.numero }}</span>
+                  <span
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                    [class]="mod.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'"
+                  >
+                    {{ mod.activo ? 'ACTIVO' : 'DESACTIVADO' }}
+                  </span>
+                  <span class="text-[11px] text-[#3f4946]">• {{ mod.horas }} hrs • S/ {{ mod.costo.toFixed(2) }}</span>
+                </div>
+                <div class="font-bold text-[#0e1e1c] mt-1">{{ mod.nombre }}</div>
+                @if (mod.competencia && mod.competencia !== mod.nombre) {
+                  <div class="text-[11px] text-[#3f4946] mt-0.5">{{ mod.competencia }}</div>
+                }
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  (click)="openEditModuloModal(mod)"
+                  class="px-2.5 py-1.5 rounded-lg bg-white border border-[#bec9c5] text-[#00433b] font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <span class="material-symbols-outlined text-sm">edit</span>
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  (click)="toggleModuloStatus(carMod.id, mod)"
+                  class="px-2.5 py-1.5 rounded-lg font-bold cursor-pointer"
+                  [class]="
+                    mod.activo
+                      ? 'bg-amber-100 text-amber-900'
+                      : 'bg-emerald-700 text-white'
+                  "
+                >
+                  {{ mod.activo ? 'Desactivar' : 'Activar' }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="flex justify-end pt-2 border-t border-[#bec9c5]/30">
+          <button
+            type="button"
+            (click)="selectedCareerForModulos.set(null)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#00433b] text-white cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL: CREAR / EDITAR MÓDULO INDIVIDUAL -->
+@if (showModuloModal()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="showModuloModal.set(false)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">
+          {{ isEditingModulo() ? 'Editar Módulo Formativo' : 'Registrar Módulo Formativo' }}
+        </h3>
+        <button
+          type="button"
+          (click)="showModuloModal.set(false)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form (submit)="saveModulo($event)" class="p-6 space-y-4 text-xs">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">N° Módulo *</label>
+            <input
+              type="number"
+              min="1"
+              max="8"
+              [ngModel]="moduloForm().numero"
+              (ngModelChange)="updateModuloField('numero', $event)"
+              name="modNum"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              required
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Horas *</label>
+            <input
+              type="number"
+              [ngModel]="moduloForm().horas"
+              (ngModelChange)="updateModuloField('horas', $event)"
+              name="modHoras"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              required
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Costo (S/) *</label>
+            <input
+              type="number"
+              step="0.50"
+              [ngModel]="moduloForm().costo"
+              (ngModelChange)="updateModuloField('costo', $event)"
+              name="modCosto"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold text-emerald-800"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Nombre del Módulo *</label>
+          <input
+            type="text"
+            [ngModel]="moduloForm().nombre"
+            (ngModelChange)="updateModuloField('nombre', $event)"
+            name="modNombre"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Descripción / Competencia</label>
+          <textarea
+            rows="2"
+            [ngModel]="moduloForm().competencia"
+            (ngModelChange)="updateModuloField('competencia', $event)"
+            name="modComp"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#bec9c5]/30">
+          <button
+            type="button"
+            (click)="showModuloModal.set(false)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white cursor-pointer"
+          >
+            Guardar Módulo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

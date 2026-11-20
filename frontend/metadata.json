@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix CETPRO La Libertad - Ayacucho (Angular 21)",
+  "description": "Sistema Académico y Portal Oficial de CETPRO La Libertad - Huamanga, Ayacucho migrado a Angular 21 con Standalone Components, Tailwind CSS y jsPDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

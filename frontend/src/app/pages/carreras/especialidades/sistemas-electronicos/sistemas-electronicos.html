@@ -1,0 +1,137 @@
+<!-- ESPECIALIDAD 1: MANTENIMIENTO DE SISTEMAS ELECTRÓNICOS -->
+<div class="w-full py-10 bg-[#ebfdf9] min-h-screen">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-4">
+      <button
+        type="button"
+        (click)="backToCatalog()"
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#00433b] hover:underline cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-base">arrow_back</span>
+        <span>Volver al Catálogo de Carreras</span>
+      </button>
+    </div>
+
+    <div class="bg-white rounded-3xl overflow-hidden shadow-xl border border-[#bec9c5]/30">
+      <div class="relative aspect-[21/9] sm:aspect-[3/1] w-full bg-[#00433b] overflow-hidden">
+        <img [alt]="career.nombre" class="w-full h-full object-cover opacity-65" [src]="career.imagen" />
+        <div class="absolute bottom-4 left-6 right-6 text-white">
+          <span
+            class="inline-block bg-[#ffc641] text-[#261a00] text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mb-1"
+          >
+            Especialidad {{ career.numero }} • {{ career.badge }} • Título Oficial MINEDU
+          </span>
+          <h1 class="text-xl sm:text-3xl font-extrabold">{{ career.nombre }}</h1>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6 text-sm text-[#0e1e1c]">
+        <div
+          class="grid grid-cols-3 gap-3 bg-[#e5f8f3] p-4 rounded-2xl text-center border border-[#bec9c5]/30"
+        >
+          <div>
+            <span class="text-[11px] text-[#795900] uppercase font-bold block">Horas Oficiales</span>
+            <span class="font-extrabold text-[#00433b] text-base">{{ career.horas }}</span>
+          </div>
+          <div class="border-x border-[#bec9c5]/40">
+            <span class="text-[11px] text-[#795900] uppercase font-bold block">Modalidad</span>
+            <span class="font-extrabold text-[#00433b] text-base">Presencial</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-[#795900] uppercase font-bold block">Vacantes</span>
+            <span class="font-extrabold text-[#00433b] text-base">{{ career.cupoTotal }} Cupos</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-xs font-bold text-[#795900] uppercase tracking-wider">
+            Descripción del Programa
+          </h2>
+          <p class="text-[#3f4946] leading-relaxed">{{ career.summary }}</p>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-xs font-bold text-[#795900] uppercase tracking-wider">
+            ¿Qué competencias y módulos aprenderás?
+          </h2>
+          <div class="space-y-2">
+            @for (mod of career.modules; track $index) {
+              <div
+                class="flex items-start gap-3 p-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/20"
+              >
+                <span
+                  class="w-6 h-6 rounded-full bg-[#00433b] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5"
+                >
+                  {{ $index + 1 }}
+                </span>
+                <span class="text-xs sm:text-sm text-[#0e1e1c] leading-snug">{{ mod }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#ffdfa0]/25 border border-[#ffdfa0] space-y-1">
+          <div class="flex items-center gap-2 text-[#795900] font-bold text-xs uppercase">
+            <span class="material-symbols-outlined text-base">work</span>
+            <span>Campo Laboral y Emprendimiento</span>
+          </div>
+          <p class="text-xs text-[#3f4946] leading-relaxed">{{ career.laboral }}</p>
+        </div>
+
+        @if (workshopVideo; as video) {
+          <section class="space-y-3 pt-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold text-[#07564F] uppercase tracking-wider flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base text-[#14877B]">play_circle</span>
+                <span>Descubre nuestra formación en acción</span>
+              </h2>
+            </div>
+            <app-video-card [video]="video" layout="featured" />
+          </section>
+        }
+
+        <div class="space-y-2">
+          <h2 class="text-xs font-bold text-[#795900] uppercase tracking-wider">
+            Turnos y Horarios Disponibles
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl border border-[#bec9c5]/40 text-center">
+              <span class="text-xs font-bold text-[#00433b] block">Mañana</span>
+              <span class="text-xs text-[#3f4946]">08:00 am - 12:30 pm</span>
+            </div>
+            <div class="p-3 rounded-xl border border-[#bec9c5]/40 text-center">
+              <span class="text-xs font-bold text-[#00433b] block">Tarde</span>
+              <span class="text-xs text-[#3f4946]">02:00 pm - 06:30 pm</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="pt-4 border-t border-[#bec9c5]/30 flex flex-col sm:flex-row items-center justify-between gap-4"
+        >
+          <div class="text-xs text-[#3f4946] flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base text-[#00433b]">apartment</span>
+            <span>Sede Jr. Alto Perú 285, Ayacucho</span>
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button
+              type="button"
+              (click)="backToCatalog()"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[#bec9c5] text-xs font-bold text-[#3f4946] hover:bg-[#e5f8f3] cursor-pointer"
+            >
+              Volver al Catálogo
+            </button>
+            <button
+              type="button"
+              (click)="enroll()"
+              class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#00433b] hover:bg-[#0d5c52] text-white text-xs font-bold flex items-center justify-center gap-1 shadow-md cursor-pointer"
+            >
+              <span>Matricularme Ahora</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Nueva Identidad Visual CETPRO La Libertad */
+  --color-cetpro-primary: #07564F;
+  --color-cetpro-secondary: #14877B;
+  --color-cetpro-gold: #F4D93F;
+  --color-cetpro-cream: #FFF6BD;
+  --color-cetpro-surface: #F7FAF8;
+  --color-cetpro-ink: #123B37;
+
+  /* Tokens compatibles con módulos existentes */
+  --color-primary: #07564F;
+  --color-primary-container: #14877B;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #8ed2c5;
+  --color-inverse-primary: #8fd3c6;
+  --color-primary-fixed: #abf0e2;
+  --color-primary-fixed-dim: #8fd3c6;
+
+  --color-secondary: #795900;
+  --color-secondary-container: #F4D93F;
+  --color-on-secondary: #123B37;
+  --color-on-secondary-container: #5c4300;
+  --color-secondary-fixed: #FFF6BD;
+  --color-secondary-fixed-dim: #F4D93F;
+  --color-on-secondary-fixed: #123B37;
+  --color-on-secondary-fixed-variant: #5c4300;
+
+  --color-tertiary: #07564F;
+  --color-tertiary-container: #14877B;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #76d6b9;
+  --color-tertiary-fixed: #94f5d6;
+  --color-tertiary-fixed-dim: #78d8ba;
+
+  --color-surface: #F7FAF8;
+  --color-surface-dim: #ccdeda;
+  --color-surface-bright: #F7FAF8;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #edf6f4;
+  --color-surface-container: #e3f0ed;
+  --color-surface-container-high: #daece8;
+  --color-surface-container-highest: #d4e6e2;
+  --color-surface-variant: #d4e6e2;
+  --color-surface-tint: #14877B;
+
+  --color-on-surface: #123B37;
+  --color-on-surface-variant: #3f5d59;
+  --color-inverse-surface: #123B37;
+  --color-inverse-on-surface: #F7FAF8;
+
+  --color-outline: #6f7976;
+  --color-outline-variant: #bec9c5;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+
+  /* Brand shades for Dashboard & Accent */
+  --color-brand-50: #F7FAF8;
+  --color-brand-100: #cefaee;
+  --color-brand-200: #a3f3df;
+  --color-brand-300: #69e5ca;
+  --color-brand-400: #2ecdb0;
+  --color-brand-500: #14877B;
+  --color-brand-600: #0d8f7b;
+  --color-brand-700: #07564F;
+  --color-brand-800: #07564F;
+  --color-brand-900: #06443e;
+  --color-brand-950: #042d29;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-display);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7FAF8;
+    color: #123B37;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #F4D93F;
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Spacing and Layout Helpers */
+@layer utilities {
+  .px-margin {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+  .px-margin-mobile {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .py-space-xs { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .py-space-sm { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .py-space-md { padding-top: 1rem; padding-bottom: 1rem; }
+  .py-space-lg { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .py-space-xl { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+
+  .p-space-xs { padding: 0.25rem; }
+  .p-space-sm { padding: 0.5rem; }
+  .p-space-md { padding: 1rem; }
+  .p-space-lg { padding: 1.5rem; }
+  .p-space-xl { padding: 2.5rem; }
+
+  .gap-gutter { gap: 1.5rem; }
+  .gap-space-xs { gap: 0.25rem; }
+  .gap-space-sm { gap: 0.5rem; }
+  .gap-space-md { gap: 1rem; }
+  .gap-space-lg { gap: 1.5rem; }
+  .gap-space-xl { gap: 2.5rem; }
+
+  .space-y-space-xs > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+  .space-y-space-sm > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+  .space-y-space-md > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+  .space-y-space-lg > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+  .space-y-space-xl > :not([hidden]) ~ :not([hidden]) { margin-top: 2.5rem; }
+
+  .font-headline-xl { font-family: var(--font-display); font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.02em; }
+  .font-headline-lg { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.015em; }
+  .font-headline-md { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .font-headline-sm { font-family: var(--font-display); font-size: 18px; line-height: 24px; font-weight: 600; }
+  .font-body-lg { font-size: 18px; line-height: 28px; font-weight: 400; }
+  .font-body-md { font-size: 15px; line-height: 24px; font-weight: 400; }
+  .font-body-sm { font-size: 13px; line-height: 20px; font-weight: 400; }
+  .font-label-lg { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0.01em; }
+  .font-label-md { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; }
+  .font-label-sm { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: 0.04em; }
+
+  .badge-pagado {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+  .badge-pendiente {
+    background-color: #fef9c3;
+    color: #a16207;
+    border: 1px solid #fef08a;
+  }
+  .badge-rechazado {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+}
+
+/* Scroll Reveal (compositor-only, progressive enhancement) */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1), transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .font-headline-xl {
+    font-size: 30px;
+    line-height: 38px;
+  }
+  .font-headline-lg {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+
+/* Material Symbols font display */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+/* Print Styles for Ficha de Matrícula */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  header, footer, #figma-toolbar, .no-print {
+    display: none !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+}

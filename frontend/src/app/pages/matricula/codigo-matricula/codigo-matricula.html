@@ -1,0 +1,248 @@
+<div class="flex flex-col w-full">
+  <!-- HERO HEADER -->
+  <section class="relative w-full bg-[#00433b] text-white py-12 lg:py-16 overflow-hidden no-print">
+    <div
+      class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#ffc641]/10 blur-3xl pointer-events-none"
+    ></div>
+    <div
+      class="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-[#94f5d6]/10 blur-2xl pointer-events-none"
+    ></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div
+        class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md mb-3 border border-white/10"
+      >
+        <img
+          [src]="logo"
+          alt="CETPRO La Libertad"
+          class="w-5 h-5 rounded-full object-cover border border-white/40 shadow-xs"
+        />
+        <span class="text-xs font-bold text-[#ffdfa0] uppercase tracking-wider">
+          Sistema Académico Oficial • CETPRO La Libertad
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white mb-2">
+        Ficha de Matrícula Regular 2026
+      </h1>
+      <p class="text-sm sm:text-base text-[#e2f5f1] max-w-2xl mx-auto leading-relaxed">
+        Inscripción para nuevos estudiantes. Registra tus datos, selecciona tu carrera y módulo, obtén tu código oficial y genera tu constancia PDF para el pago presencial.
+      </p>
+
+      <div
+        class="mt-5 inline-flex items-center gap-2 bg-[#ffdfa0]/20 border border-[#ffdfa0]/40 px-4 py-2 rounded-xl text-xs sm:text-sm text-[#ffdfa0]"
+      >
+        <span class="material-symbols-outlined text-base">forward</span>
+        <span>¿Ya cursaste un módulo anterior?</span>
+        <button
+          type="button"
+          (click)="navigateTo('/prematricula')"
+          class="font-bold underline hover:text-white transition cursor-pointer ml-1"
+        >
+          Ir a Prematrícula para continuar al siguiente módulo &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: CÓDIGO DE MATRÍCULA Y COMPROBANTE -->
+  <section class="w-full py-12 bg-[#ebfdf9]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Stepper Indicator (3 Pantallas Completadas) -->
+      <div class="mb-8 bg-white rounded-2xl p-5 shadow-xs border border-[#bec9c5]/30">
+        <div class="flex items-center justify-between max-w-lg mx-auto relative">
+          <div
+            class="absolute top-5 left-0 right-0 h-1 bg-[#00433b] z-0"
+          ></div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#00433b] text-white"
+            >
+              <span class="material-symbols-outlined text-lg">check</span>
+            </div>
+            <span class="text-xs font-bold text-[#00433b] mt-1">1. Datos Personales</span>
+          </div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#00433b] text-white"
+            >
+              <span class="material-symbols-outlined text-lg">check</span>
+            </div>
+            <span class="text-xs font-bold text-[#00433b] mt-1">2. Turno y Carrera</span>
+          </div>
+
+          <div class="relative z-10 flex flex-col items-center">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#00433b] text-white ring-4 ring-[#00433b]/15"
+            >
+              3
+            </div>
+            <span class="text-xs font-bold text-[#00433b] mt-1">3. Código de Matrícula</span>
+          </div>
+        </div>
+      </div>
+
+      @if (submittedRecord(); as rec) {
+        <div
+          class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-[#bec9c5]/40 space-y-6 animate-in zoom-in-95"
+        >
+          <div class="text-center space-y-2 pb-6 border-b border-[#bec9c5]/30">
+            <div
+              class="w-20 h-20 rounded-full bg-white p-1 mx-auto shadow-md border-2 border-[#00433b] flex items-center justify-center overflow-hidden"
+            >
+              <img
+                [src]="logo"
+                alt="CETPRO La Libertad"
+                class="w-full h-full rounded-full object-cover"
+              />
+            </div>
+            <span class="text-xs font-bold text-[#795900] uppercase tracking-widest block">
+              CETPRO La Libertad - Ayacucho
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-[#00433b]">
+              ¡Matrícula Realizada Correctamente!
+            </h2>
+            <p class="text-xs sm:text-sm text-[#3f4946] max-w-lg mx-auto">
+              Tu inscripción ha sido registrada en el sistema académico oficial. Descarga tu constancia PDF y acércate a tesorería para realizar el pago presencial.
+            </p>
+          </div>
+
+          <div
+            class="bg-[#e5f8f3] p-5 rounded-2xl border-2 border-[#00433b]/30 flex flex-col sm:flex-row items-center justify-between gap-4"
+          >
+            <div>
+              <span class="text-xs font-bold text-[#795900] uppercase tracking-wider block">
+                CÓDIGO DE MATRÍCULA:
+              </span>
+              <span class="text-3xl font-black text-[#00433b] tracking-wider font-mono">
+                {{ rec.id }}
+              </span>
+            </div>
+            <div
+              class="bg-[#fef9c3] text-[#a16207] text-xs font-bold px-4 py-2 rounded-xl border border-[#fef08a] flex items-center gap-2 shadow-xs"
+            >
+              <span class="material-symbols-outlined text-lg">schedule</span>
+              <span>ESTADO: PENDIENTE DE PAGO (Presencial)</span>
+            </div>
+          </div>
+
+          <div
+            class="bg-[#fafdfc] rounded-2xl p-6 border border-[#bec9c5]/30 space-y-4 text-xs sm:text-sm"
+          >
+            <h3
+              class="font-bold text-[#00433b] uppercase tracking-wider text-xs border-b border-[#bec9c5]/30 pb-2 flex items-center gap-2"
+            >
+              <span class="material-symbols-outlined text-base">badge</span>
+              <span>Datos Oficiales de la Matrícula</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[#3f4946]">
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Estudiante:</span>
+                <span>{{ rec.nombre }}</span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Documento de Identidad:</span>
+                <span class="font-mono">{{ rec.tipoDocumento || 'DNI' }}: {{ rec.dni }}</span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Carrera / Especialidad:</span>
+                <span class="font-semibold text-[#00433b]">{{ rec.carrera }}</span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Módulo Inscrito:</span>
+                <span
+                  class="font-bold text-[#0d5c52] bg-[#cefaee] px-2.5 py-0.5 rounded-md inline-block"
+                >
+                  {{ rec.modulo }}
+                </span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Turno Asignado:</span>
+                <span>{{ rec.turno }}</span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Periodo Lectivo:</span>
+                <span class="font-bold text-[#00433b]">{{ rec.periodo || '2026-I' }}</span>
+                @if (periodoFechasLabel) {
+                  <span class="block text-[11px] text-[#3f4946]">
+                    Cronograma: {{ periodoFechasLabel }}
+                  </span>
+                }
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Teléfono / WhatsApp:</span>
+                <span>{{ rec.telefono }}</span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Precio del Módulo:</span>
+                <span class="font-bold text-[#00433b] text-base">
+                  S/ {{ costoModulo.toFixed(2) }}
+                  @if (matriculaService.permitirPagoParcialActual()) {
+                    (o 50% parcial: S/ {{ pagoParcial50.toFixed(2) }})
+                  }
+                </span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Fecha y Hora de Registro:</span>
+                <span class="font-mono">{{ rec.fechaHoraInicio || rec.fecha }}</span>
+              </div>
+              <div>
+                <span class="font-bold text-[#0e1e1c] block">Plazo Límite ({{ plazoDias }} días):</span>
+                <span class="font-mono font-bold text-amber-700">{{
+                  rec.fechaLimiteMatricula
+                }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-4 rounded-xl bg-[#ebfdf9] border border-[#abf0e2] text-xs text-[#3f4946] flex items-start gap-3"
+          >
+            <span class="material-symbols-outlined text-[#00433b] text-2xl shrink-0 mt-0.5"
+              >storefront</span
+            >
+            <div class="space-y-1">
+              <strong class="text-[#00433b] text-sm block"
+                >Plazo de {{ plazoDias }} días e Instrucciones de Pago Presencial:</strong
+              >
+              <p>
+                1. Dispones de un plazo máximo de <strong>{{ plazoDias }} días calendario</strong> (hasta el <strong>{{ rec.fechaLimiteMatricula }}</strong>) para acercarte a la Tesorería del CETPRO La Libertad (Jr. Alto Perú 285, Huamanga).
+              </p>
+              <p>
+                2. Descarga e imprime tu <strong>Constancia de Matrícula</strong> indicando tu <strong>Código: {{ rec.id }}</strong>.
+              </p>
+              <p>
+                3. El costo oficial por módulo es de <strong>S/ {{ costoModulo.toFixed(2) }}</strong>.@if (matriculaService.permitirPagoParcialActual()) { También puedes realizar un <strong>pago parcial del 50% (S/ {{ pagoParcial50.toFixed(2) }})</strong> quedando un saldo pendiente de <strong>S/ {{ pagoParcial50.toFixed(2) }}</strong>.}
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                (click)="handleDownloadPDF()"
+                class="px-5 py-3 rounded-xl bg-[#00433b] hover:bg-[#0d5c52] text-white font-bold text-xs flex items-center gap-2 transition cursor-pointer shadow-md"
+              >
+                <span class="material-symbols-outlined text-lg">download</span>
+                <span>Descargar Constancia de Matrícula (PDF)</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="nuevaMatricula()"
+                class="px-4 py-3 rounded-xl border border-[#bec9c5] text-xs font-semibold text-[#3f4946] hover:bg-slate-100 transition cursor-pointer"
+              >
+                Nueva Matrícula
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>

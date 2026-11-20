@@ -1,0 +1,125 @@
+<div class="flex flex-col w-full">
+  <!-- HERO HEADER -->
+  <section class="relative w-full bg-[#00433b] text-white py-14 lg:py-20 overflow-hidden">
+    <div
+      class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#ffc641]/10 blur-3xl pointer-events-none"
+    ></div>
+    <div
+      class="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-[#94f5d6]/10 blur-2xl pointer-events-none"
+    ></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md mb-4 border border-white/10"
+      >
+        <span class="material-symbols-outlined text-[#ffdfa0] text-[18px]">photo_camera</span>
+        <span class="text-xs font-bold text-[#ffdfa0] uppercase tracking-wider">
+          Ambientes de Aprendizaje Real
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-3">
+        Nuestros Talleres en Acción
+      </h1>
+      <p class="text-base sm:text-lg text-[#e2f5f1] max-w-2xl mx-auto leading-relaxed">
+        Conoce nuestras aulas prácticas, laboratorios equipados y la experiencia real de los estudiantes de CETPRO La Libertad en Huamanga, Ayacucho.
+      </p>
+    </div>
+  </section>
+
+  <!-- FILTER TABS & GALLERY GRID -->
+  <section class="w-full py-12 bg-[#ebfdf9]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-center gap-2 flex-wrap mb-10" aria-label="Filtrar fotografías">
+        <button type="button" (click)="selectTab('all')" [attr.aria-pressed]="selectedTab() === 'all'"
+          class="gallery-filter" [class.gallery-filter-active]="selectedTab() === 'all'">
+          Todas las fotos ({{ allItems.length }})
+        </button>
+        @for (category of categories; track category.id) {
+          <button type="button" (click)="selectTab(category.id)" [attr.aria-pressed]="selectedTab() === category.id"
+            class="gallery-filter" [class.gallery-filter-active]="selectedTab() === category.id">
+            {{ category.label }}
+          </button>
+        }
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (item of filteredItems(); track item.id) {
+          <button type="button" (click)="openLightbox(item)"
+            class="gallery-photo" [attr.aria-label]="'Ampliar fotografía: ' + item.title" aria-haspopup="dialog">
+            <img [src]="item.image" [alt]="item.title" loading="lazy" decoding="async" width="800" height="600" />
+          </button>
+        }
+      </div>
+
+      <!-- Banner bottom -->
+      <div
+        class="mt-16 bg-[#e5f8f3] rounded-3xl p-8 border border-[#bec9c5]/40 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left"
+      >
+        <div class="space-y-1">
+          <h3 class="text-xl font-bold text-[#00433b]">
+            ¿Quieres conocer nuestros talleres personalmente?
+          </h3>
+          <p class="text-xs text-[#3f4946]">
+            Visita nuestras instalaciones en Jr. Alto Perú 285, Ayacucho. Te mostraremos las máquinas y la metodología.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="navigateTo('/matricula')"
+          class="px-6 py-3 rounded-xl bg-[#00433b] hover:bg-[#0d5c52] text-white text-xs font-bold shrink-0 shadow-sm transition cursor-pointer"
+        >
+          Iniciar Matrícula 2026
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX MODAL -->
+  @if (activePhoto(); as photo) {
+    <div
+      role="dialog" aria-modal="true" aria-label="Visor de fotografías"
+      class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+    >
+      <button
+        type="button"
+        (click)="closeLightbox()"
+        class="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer"
+        title="Cerrar visor (Esc)"
+      >
+        <span class="material-symbols-outlined text-2xl">close</span>
+      </button>
+
+      <!-- Nav arrows -->
+      <button
+        type="button"
+        (click)="prevPhoto()"
+        class="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer"
+        title="Foto anterior"
+      >
+        <span class="material-symbols-outlined text-3xl">chevron_left</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="nextPhoto()"
+        class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition cursor-pointer"
+        title="Siguiente foto"
+      >
+        <span class="material-symbols-outlined text-3xl">chevron_right</span>
+      </button>
+
+      <!-- Photo Container -->
+      <div class="max-w-4xl w-full flex flex-col items-center">
+        <div class="relative rounded-2xl overflow-hidden shadow-2xl max-h-[70vh] bg-black">
+          <img
+            [alt]="photo.title"
+            class="max-h-[70vh] w-auto object-contain mx-auto"
+            [src]="photo.image"
+          />
+        </div>
+
+      </div>
+    </div>
+  }
+</div>

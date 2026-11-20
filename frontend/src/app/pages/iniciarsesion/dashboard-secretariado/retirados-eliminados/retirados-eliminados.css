@@ -1,0 +1,4 @@
+/* Estilos del componente Retirados y Eliminados */
+:host {
+  display: block;
+}

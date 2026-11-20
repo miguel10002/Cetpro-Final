@@ -1,0 +1,11 @@
+Coloca aquí las 10 fotos reales de las especialidades (.jpg, .png o .webp):
+- sistemas-electronicos.jpg
+- plataformas-ti.jpg
+- peluqueria-barberia.jpg
+- cuidados-nino-adulto.jpg
+- cocina-gastronomia.jpg
+- confeccion-textil.jpg
+- estilismo.jpg
+- panaderia-pasteleria.jpg
+- pasteleria-fina.jpg
+- auxiliar-administrativo.jpg

@@ -1,0 +1,217 @@
+<article
+  class="group bg-white rounded-2xl overflow-hidden border border-[#123B37]/10 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col h-full"
+  [class.lg:flex-row]="layout() === 'featured'"
+  [class.lg:items-stretch]="layout() === 'featured'"
+>
+  <!-- Media / Thumbnail / Lazy Iframe Container -->
+  <div
+    class="relative aspect-video w-full bg-[#07564F] overflow-hidden shrink-0"
+    [class.lg:w-[56%]]="layout() === 'featured'"
+  >
+    @if (isPlaying() && safeEmbedUrl(); as embedUrl) {
+      <iframe
+        [src]="embedUrl"
+        [title]="video().titulo"
+        class="w-full h-full border-0"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+      <button
+        type="button"
+        (click)="stopVideo()"
+        aria-label="Cerrar reproductor de video"
+        class="absolute top-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#042d29]/85 hover:bg-[#07564F] text-white text-[11px] font-semibold backdrop-blur-xs transition-colors cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[15px]">close</span>
+        <span>Cerrar</span>
+      </button>
+    } @else if (hasOfficialVideo()) {
+      <!-- Optimized Facade Preview (Zero YouTube JS/Iframe until user clicks) -->
+      @if (thumbnailUrl(); as thumb) {
+        <picture class="block w-full h-full">
+          @if (video().miniaturaAvif) {
+            <source [srcset]="video().miniaturaAvif!" type="image/avif" />
+          }
+          @if (webpSrcSet(); as srcset) {
+            <source
+              [srcset]="srcset"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              type="image/webp"
+            />
+          }
+          <img
+            [src]="thumb"
+            [alt]="'Miniatura del video: ' + video().titulo"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            (error)="onThumbnailError()"
+            class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+          />
+        </picture>
+      } @else {
+        <div
+          class="w-full h-full bg-gradient-to-br from-[#07564F] via-[#0d6f65] to-[#14877B] flex items-center justify-center"
+        >
+          <span class="material-symbols-outlined text-white/35 text-6xl">smart_display</span>
+        </div>
+      }
+
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-[#042d29]/80 via-[#042d29]/25 to-transparent pointer-events-none"
+      ></div>
+
+      <!-- Top Badge -->
+      <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 pointer-events-none">
+        <span
+          class="px-2.5 py-1 rounded-lg bg-white/95 text-[#07564F] text-[11px] font-bold shadow-xs"
+        >
+          {{ video().etiqueta }}
+        </span>
+        @if (video().duracion) {
+          <span
+            class="px-2 py-1 rounded-md bg-[#042d29]/80 text-[#FFF6BD] text-[11px] font-semibold tabular-nums"
+          >
+            {{ video().duracion }}
+          </span>
+        }
+      </div>
+
+      <!-- Play Trigger Button (loads YouTube iframe with privacy-enhanced mode only on click) -->
+      <button
+        type="button"
+        (click)="playVideo()"
+        [attr.aria-label]="'Reproducir video ' + video().titulo + ' en YouTube'"
+        class="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none"
+      >
+        <span
+          class="w-16 h-16 rounded-full bg-[#F4D93F] group-hover:bg-[#FFF6BD] text-[#123B37] shadow-lg flex items-center justify-center transition-all duration-300 group-hover:scale-110 ring-4 ring-white/25"
+        >
+          <span class="material-symbols-outlined text-4xl ml-0.5">play_arrow</span>
+        </span>
+        <span
+          class="px-3 py-1 rounded-full bg-[#042d29]/75 text-white text-[11px] font-semibold backdrop-blur-xs"
+        >
+          Reproducir video · YouTube Privacidad Mejorada
+        </span>
+      </button>
+    } @else {
+      <!-- Lightweight Institutional Placeholder (no invented content, zero external video requests) -->
+      @if (video().miniatura) {
+        <picture class="block w-full h-full">
+          @if (video().miniaturaAvif) {
+            <source [srcset]="video().miniaturaAvif!" type="image/avif" />
+          }
+          <img
+            [src]="video().miniatura!"
+            [alt]="video().titulo"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            class="w-full h-full object-cover object-center opacity-40"
+          />
+        </picture>
+      } @else {
+        <div
+          class="w-full h-full bg-gradient-to-br from-[#07564F] via-[#0a695f] to-[#14877B] relative overflow-hidden"
+        >
+          <!-- Subtle geometric grid accent (CSS-only, zero bytes of media) -->
+          <div
+            class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full border-[18px] border-[#F4D93F]/15 pointer-events-none"
+          ></div>
+          <div
+            class="absolute -left-8 -top-8 w-28 h-28 rounded-full bg-white/5 pointer-events-none"
+          ></div>
+        </div>
+      }
+
+      <div class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center text-white">
+        <div
+          class="w-14 h-14 rounded-2xl bg-white/12 border border-[#F4D93F]/45 flex items-center justify-center mb-3 backdrop-blur-xs"
+        >
+          <span class="material-symbols-outlined text-3xl text-[#F4D93F]">videocam</span>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-wider text-[#FFF6BD]">
+          Espacio reservado · Video oficial
+        </span>
+        <span class="text-[11px] text-white/80 mt-1 max-w-[240px] leading-snug">
+          Disponible próximamente mediante enlace oficial de YouTube.
+        </span>
+      </div>
+
+      <span
+        class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-white/95 text-[#07564F] text-[11px] font-bold shadow-xs"
+      >
+        {{ video().etiqueta }}
+      </span>
+    }
+  </div>
+
+  <!-- Text / Metadata Column -->
+  <div
+    class="p-5 sm:p-6 flex flex-col justify-between gap-3 flex-1"
+    [class.lg:w-[44%]]="layout() === 'featured'"
+  >
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#14877B]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">
+            {{ hasOfficialVideo() ? 'play_circle' : 'movie' }}
+          </span>
+          <span>{{ hasOfficialVideo() ? 'Video disponible' : 'Próxima publicación' }}</span>
+        </span>
+      </div>
+
+      <h3 class="font-heading text-lg font-bold text-[#123B37] leading-snug">
+        {{ video().titulo }}
+      </h3>
+
+      <p class="text-sm text-[#123B37]/80 leading-relaxed">
+        {{ video().descripcion }}
+      </p>
+    </div>
+
+    <div class="pt-3 border-t border-[#123B37]/10 flex flex-wrap items-center justify-between gap-2.5">
+      @if (hasOfficialVideo()) {
+        @if (!isPlaying()) {
+          <button
+            type="button"
+            (click)="playVideo()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#07564F] hover:bg-[#14877B] text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[17px]">play_arrow</span>
+            <span>Reproducir ahora</span>
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="stopVideo()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F7FAF8] hover:bg-[#FFF6BD]/60 text-[#07564F] border border-[#07564F]/20 text-xs font-bold transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[17px]">stop</span>
+            <span>Detener video</span>
+          </button>
+        }
+        @if (youtubeWatchUrl(); as watchUrl) {
+          <a
+            [href]="watchUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7FAF8] hover:bg-[#FFF6BD]/70 text-[#07564F] border border-[#07564F]/15 text-xs font-semibold transition-colors"
+            [attr.aria-label]="'Abrir ' + video().titulo + ' en YouTube'"
+          >
+            <span>Ver en YouTube</span>
+            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+          </a>
+        }
+      } @else {
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07564F]/80">
+          <span class="material-symbols-outlined text-[16px] text-[#14877B]">schedule</span>
+          <span>Material audiovisual institucional pendiente</span>
+        </span>
+      }
+    </div>
+  </div>
+</article>

@@ -1,0 +1,34 @@
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { INSTITUTIONAL_LOGO } from '../../../../components/header/header';
+import { VideoCardComponent } from '../../../../components/video-card/video-card';
+import { getVideoForCareer } from '../../../../data/videos.data';
+import { MatriculaService } from '../../../../services/matricula.service';
+import { type Career, CAREER_ESTILISMO } from '../../carreras.data';
+
+export { CAREER_ESTILISMO };
+
+@Component({
+  selector: 'app-estilismo',
+  standalone: true,
+  imports: [CommonModule, VideoCardComponent],
+  templateUrl: './estilismo.html',
+  styleUrl: './estilismo.css',
+})
+export class EstilismoComponent {
+  private readonly router = inject(Router);
+  private readonly matriculaService = inject(MatriculaService);
+  readonly logo = INSTITUTIONAL_LOGO;
+  readonly career: Career = CAREER_ESTILISMO;
+  readonly workshopVideo = getVideoForCareer(this.career.id);
+
+  enroll(): void {
+    this.matriculaService.selectedCareerParam.set(this.career.nombre);
+    this.router.navigate(['/matricula']);
+  }
+
+  backToCatalog(): void {
+    this.router.navigate(['/carreras']);
+  }
+}

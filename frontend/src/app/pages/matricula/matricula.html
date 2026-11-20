@@ -1,0 +1,445 @@
+<div class="flex flex-col w-full">
+  <!-- HERO HEADER -->
+  <section class="relative w-full bg-[#00433b] text-white py-12 lg:py-16 overflow-hidden no-print">
+    <div
+      class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#ffc641]/10 blur-3xl pointer-events-none"
+    ></div>
+    <div
+      class="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-[#94f5d6]/10 blur-2xl pointer-events-none"
+    ></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div
+        class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md mb-3 border border-white/10"
+      >
+        <img
+          [src]="logo"
+          alt="CETPRO La Libertad"
+          class="w-5 h-5 rounded-full object-cover border border-white/40 shadow-xs"
+        />
+        <span class="text-xs font-bold text-[#ffdfa0] uppercase tracking-wider">
+          Sistema Académico Oficial • CETPRO La Libertad
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white mb-2">
+        Ficha de Matrícula Regular 2026
+      </h1>
+      <p class="text-sm sm:text-base text-[#e2f5f1] max-w-2xl mx-auto leading-relaxed">
+        Inscripción para nuevos estudiantes. Registra tus datos, selecciona tu carrera y módulo, obtén tu código oficial y genera tu constancia PDF para el pago presencial.
+      </p>
+
+      <div
+        class="mt-5 inline-flex items-center gap-2 bg-[#ffdfa0]/20 border border-[#ffdfa0]/40 px-4 py-2 rounded-xl text-xs sm:text-sm text-[#ffdfa0]"
+      >
+        <span class="material-symbols-outlined text-base">forward</span>
+        <span>¿Ya cursaste un módulo anterior?</span>
+        <button
+          type="button"
+          (click)="navigateTo('/prematricula')"
+          class="font-bold underline hover:text-white transition cursor-pointer ml-1"
+        >
+          Ir a Prematrícula para continuar al siguiente módulo &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 1: COMPONENTE DE MATRÍCULA (DATOS DEL ESTUDIANTE) -->
+  <section class="w-full py-12 bg-[#ebfdf9]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border border-[#bec9c5]/30">
+        <!-- Stepper Indicator (3 Pantallas) -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between max-w-lg mx-auto relative">
+            <div
+              class="absolute top-5 left-0 right-0 h-1 bg-[#dff2ee] z-0"
+            ></div>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#00433b] text-white ring-4 ring-[#00433b]/15"
+              >
+                1
+              </div>
+              <span class="text-xs font-bold text-[#00433b] mt-1">1. Datos Personales</span>
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#dff2ee] text-[#3f4946]"
+              >
+                2
+              </div>
+              <span class="text-xs font-bold text-[#3f4946] mt-1">2. Turno y Carrera</span>
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center">
+              <div
+                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs bg-[#dff2ee] text-[#3f4946]"
+              >
+                3
+              </div>
+              <span class="text-xs font-bold text-[#3f4946] mt-1">3. Código de Matrícula</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1: DATOS PERSONALES DEL ESTUDIANTE -->
+        <form (ngSubmit)="handleStep1Submit()" class="space-y-6 animate-in fade-in">
+          <div class="border-b border-[#bec9c5]/30 pb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-[#00433b]">
+                Paso 1: Identificación y Datos Personales del Estudiante
+              </h3>
+              <p class="text-xs text-[#3f4946]">
+                Ingresa los datos exactos que figuran en tu documento nacional de identidad.
+              </p>
+            </div>
+            <span
+              class="text-xs text-[#795900] font-bold bg-[#ffdfa0]/30 px-2.5 py-1 rounded-lg"
+            >
+              * Obligatorio
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Tipo de Documento *
+              </label>
+              <select
+                name="tipoDoc"
+                [ngModel]="formData.tipoDoc"
+                (ngModelChange)="onTipoDocChange($event)"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs font-semibold text-[#00433b] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+              >
+                <option value="DNI">DNI (Documento Nacional de Identidad)</option>
+                <option value="Carné de Extranjería">Carné de Extranjería</option>
+                <option value="Cédula">Cédula (Cédula de Identidad)</option>
+                <option value="Pasaporte">Pasaporte</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold text-[#00433b] uppercase">
+                  {{
+                    formData.tipoDoc === 'DNI'
+                      ? 'Número de DNI *'
+                      : formData.tipoDoc === 'Cédula'
+                      ? 'Número de Cédula *'
+                      : 'Número de ' + formData.tipoDoc + ' *'
+                  }}
+                </label>
+                <div class="flex items-center gap-1.5 text-[11px]">
+                  <button
+                    type="button"
+                    (click)="onTipoDocChange('DNI')"
+                    class="px-2.5 py-0.5 rounded-md font-bold transition cursor-pointer"
+                    [class]="
+                      formData.tipoDoc === 'DNI'
+                        ? 'bg-[#00433b] text-white shadow-xs'
+                        : 'bg-[#dff2ee] text-[#00433b] hover:bg-[#cefaee]'
+                    "
+                  >
+                    DNI
+                  </button>
+                  <button
+                    type="button"
+                    (click)="onTipoDocChange('Carné de Extranjería')"
+                    class="px-2.5 py-0.5 rounded-md font-bold transition cursor-pointer"
+                    [class]="
+                      formData.tipoDoc === 'Carné de Extranjería'
+                        ? 'bg-[#00433b] text-white shadow-xs'
+                        : 'bg-[#dff2ee] text-[#00433b] hover:bg-[#cefaee]'
+                    "
+                  >
+                    Carné
+                  </button>
+                  <button
+                    type="button"
+                    (click)="onTipoDocChange('Cédula')"
+                    class="px-2.5 py-0.5 rounded-md font-bold transition cursor-pointer"
+                    [class]="
+                      formData.tipoDoc === 'Cédula'
+                        ? 'bg-[#00433b] text-white shadow-xs'
+                        : 'bg-[#dff2ee] text-[#00433b] hover:bg-[#cefaee]'
+                    "
+                  >
+                    Cédula
+                  </button>
+                  <button
+                    type="button"
+                    (click)="onTipoDocChange('Pasaporte')"
+                    class="px-2.5 py-0.5 rounded-md font-bold transition cursor-pointer"
+                    [class]="
+                      formData.tipoDoc === 'Pasaporte'
+                        ? 'bg-[#00433b] text-white shadow-xs'
+                        : 'bg-[#dff2ee] text-[#00433b] hover:bg-[#cefaee]'
+                    "
+                  >
+                    Pasaporte
+                  </button>
+                </div>
+              </div>
+              <input
+                type="text"
+                name="dni"
+                required
+                [maxLength]="formData.tipoDoc === 'DNI' ? 8 : 15"
+                [ngModel]="formData.dni"
+                (ngModelChange)="onDniChange($event)"
+                [placeholder]="
+                  formData.tipoDoc === 'DNI'
+                    ? 'Ej. 72145896 (8 dígitos)'
+                    : formData.tipoDoc === 'Cédula'
+                    ? 'Ej. 18294012 o V-18294012'
+                    : formData.tipoDoc === 'Carné de Extranjería'
+                    ? 'Ej. 001234567'
+                    : 'Ej. PE1234567'
+                "
+                class="w-full h-11 px-4 rounded-xl bg-[#ebfdf9] border text-sm font-mono text-[#0e1e1c] focus:outline-none focus:ring-2"
+                [class]="
+                  docError()
+                    ? 'border-amber-500 focus:ring-amber-500'
+                    : 'border-[#bec9c5]/40 focus:ring-[#00433b]'
+                "
+              />
+              @if (docError(); as err) {
+                <div
+                  class="mt-2.5 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2 animate-in fade-in"
+                >
+                  <span
+                    class="material-symbols-outlined text-amber-700 text-base mt-0.5 shrink-0"
+                    >error</span
+                  >
+                  <div>
+                    <strong class="block font-bold text-amber-950"
+                      >Atención en el registro</strong
+                    >
+                    <span>{{ err }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Apellido Paterno *
+              </label>
+              <input
+                type="text"
+                name="apellidoPaterno"
+                required
+                [(ngModel)]="formData.apellidoPaterno"
+                placeholder="Ej. Pérez"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Apellido Materno
+              </label>
+              <input
+                type="text"
+                name="apellidoMaterno"
+                [(ngModel)]="formData.apellidoMaterno"
+                placeholder="Ej. Quispe"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Nombres Completos *
+              </label>
+              <input
+                type="text"
+                name="nombres"
+                required
+                [(ngModel)]="formData.nombres"
+                placeholder="Ej. Juan Carlos"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Fecha Nacimiento
+              </label>
+              <input
+                type="date"
+                name="fechaNacimiento"
+                min="1900-01-01"
+                max="9999-12-31"
+                [ngModel]="formData.fechaNacimiento"
+                (ngModelChange)="handleDateChange($event)"
+                (input)="onDateInputLimitYear($event)"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">Edad</label>
+              <input
+                type="number"
+                name="edad"
+                [(ngModel)]="formData.edad"
+                placeholder="18"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">Sexo</label>
+              <select
+                name="sexo"
+                [(ngModel)]="formData.sexo"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              >
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Estado Civil
+              </label>
+              <select
+                name="estadoCivil"
+                [(ngModel)]="formData.estadoCivil"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              >
+                <option value="Soltero(a)">Soltero(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="Conviviente">Conviviente</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viudo(a)">Viudo(a)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Teléfono / Celular WhatsApp *
+              </label>
+              <input
+                type="tel"
+                name="telefono"
+                required
+                inputmode="numeric"
+                maxlength="9"
+                pattern="[0-9]{9}"
+                [ngModel]="formData.telefono"
+                (ngModelChange)="onTelefonoChange($event)"
+                (input)="onTelefonoInput($event)"
+                placeholder="Ej. 966123456 (9 dígitos)"
+                class="w-full h-11 px-4 rounded-xl bg-[#ebfdf9] border text-sm font-mono text-[#0e1e1c] focus:outline-none focus:ring-2"
+                [class]="
+                  telefonoError()
+                    ? 'border-amber-500 focus:ring-amber-500'
+                    : 'border-[#bec9c5]/40 focus:ring-[#00433b]'
+                "
+              />
+              @if (telefonoError(); as telErr) {
+                <p class="mt-1.5 text-xs font-semibold text-amber-800 flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm text-amber-700">error</span>
+                  <span>{{ telErr }}</span>
+                </p>
+              }
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Correo Electrónico
+              </label>
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="formData.email"
+                placeholder="tu.correo@ejemplo.com"
+                class="w-full h-11 px-4 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-sm text-[#0e1e1c] focus:outline-none focus:ring-2 focus:ring-[#00433b]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Dirección / Domicilio Actual
+              </label>
+              <input
+                type="text"
+                name="domicilio"
+                [(ngModel)]="formData.domicilio"
+                placeholder="Jr. / Av. / Barrio"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Provincia
+              </label>
+              <input
+                type="text"
+                name="provincia"
+                [(ngModel)]="formData.provincia"
+                placeholder="Ej.: Huamanga"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Distrito
+              </label>
+              <input
+                type="text"
+                name="distrito"
+                [(ngModel)]="formData.distrito"
+                placeholder="Ej.: San Juan Bautista"
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#00433b] uppercase mb-1">
+                Grado de Instrucción *
+              </label>
+              <select
+                name="gradoInstruccion"
+                [(ngModel)]="formData.gradoInstruccion"
+                required
+                class="w-full h-11 px-3 rounded-xl bg-[#ebfdf9] border border-[#bec9c5]/40 text-xs text-[#0e1e1c]"
+              >
+                <option value="Secundaria Completa">Secundaria Completa</option>
+                <option value="Secundaria Incompleta">Secundaria Incompleta</option>
+                <option value="Primaria Completa">Primaria Completa</option>
+                <option value="Superior Técnica Incompleta">Superior Técnica Incompleta</option>
+                <option value="Superior Técnica Completa">Superior Técnica Completa</option>
+                <option value="Superior Universitaria Incompleta">Superior Universitaria Incompleta</option>
+                <option value="Superior Universitaria Completa">Superior Universitaria Completa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-4 flex justify-end">
+            <button
+              type="submit"
+              class="px-6 py-3 rounded-xl bg-[#00433b] hover:bg-[#0d5c52] text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition"
+            >
+              <span>Continuar a Selección de Carrera</span>
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,213 @@
+<!-- Vista del Tab 6: Reportes (Tailwind CSS) -->
+<section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16 space-y-6">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left: Careers Occupancy -->
+    <div class="lg:col-span-7 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h3 class="font-bold text-[#00433b] text-base">
+          Inscritos por Carrera Técnica (Periodo 2026-I)
+        </h3>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Botones rápidos de Turno dinámicos -->
+          <div class="inline-flex items-center p-1 rounded-xl bg-white border border-[#bec9c5]/50 shadow-2xs">
+            <button
+              type="button"
+              (click)="setTurnoFilter('all')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer"
+              [class]="
+                filterTurno() === 'all'
+                  ? 'bg-[#00433b] text-white shadow-2xs'
+                  : 'text-[#3f4946] hover:text-[#00433b]'
+              "
+            >
+              Todos
+            </button>
+            @for (t of svc.activeTurnosConfig(); track t.id) {
+              <button
+                type="button"
+                (click)="setTurnoFilter(t.nombre)"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer"
+                [class]="
+                  filterTurno() === t.nombre
+                    ? 'bg-[#00433b] text-white shadow-2xs'
+                    : 'text-[#3f4946] hover:text-[#00433b]'
+                "
+              >
+                {{ t.nombre }}
+              </button>
+            }
+          </div>
+
+          <select
+            [ngModel]="filterTurno()"
+            (ngModelChange)="setTurnoFilter($event)"
+            class="h-9 px-3 rounded-xl bg-white border border-[#bec9c5]/50 text-xs text-[#00433b] font-bold shadow-2xs cursor-pointer"
+          >
+            <option value="all">Todos los Turnos</option>
+            @for (t of svc.activeTurnosConfig(); track t.id) {
+              <option [value]="t.nombre">Turno {{ t.nombre }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @for (item of careerOccupancyList(); track item.career.id) {
+        <div
+          (click)="selectCareer(item.career.nombre)"
+          class="p-4 rounded-2xl bg-white border transition cursor-pointer"
+          [class]="
+            selectedCareerDetail() === item.career.nombre
+              ? 'border-[#00433b] ring-2 ring-[#00433b]/20 shadow-md'
+              : 'border-[#bec9c5]/30 hover:border-[#00433b]/40 shadow-xs'
+          "
+        >
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#00433b] text-lg">
+                {{ item.career.materialIcon }}
+              </span>
+              <span class="font-bold text-xs sm:text-sm text-[#00433b]">
+                {{ item.career.nombre }}
+              </span>
+            </div>
+            <span class="text-xs font-extrabold text-[#3f4946]">
+              {{ item.count }} / {{ item.career.cupoTotal }} vacantes ({{ item.percent }}%)
+            </span>
+          </div>
+
+          <div class="w-full h-2 bg-[#dff2ee] rounded-full overflow-hidden">
+            <div
+              class="h-full bg-[#00433b] rounded-full transition-all duration-500"
+              [style.width.%]="item.percent"
+            ></div>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between text-[11px] text-[#3f4946]">
+            <span>
+              Pagados: <strong>{{ item.paidCount }}</strong> • Pendientes:
+              <strong>{{ item.pendingCount }}</strong>
+            </span>
+            <span class="text-[#00433b] font-semibold hover:underline">
+              Ver inscritos &rarr;
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Right: Students in Selected Career -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white rounded-2xl p-5 border border-[#bec9c5]/30 shadow-xs sticky top-6">
+        <div class="flex items-center justify-between mb-3 border-b border-[#bec9c5]/30 pb-2">
+          <h3 class="font-bold text-[#00433b] text-sm">
+            Detalle de Inscritos por Carrera
+          </h3>
+          <div class="flex items-center gap-1.5">
+            @if (selectedCareerDetail()) {
+              <button
+                type="button"
+                (click)="selectedCareerDetail.set(null)"
+                class="text-[10px] font-bold text-[#00433b] underline cursor-pointer mr-1"
+              >
+                Ver todas
+              </button>
+            }
+            <span
+              class="text-[11px] font-bold text-[#00433b] bg-[#ebfdf9] px-2.5 py-0.5 rounded-full border border-[#abf0e2]"
+            >
+              {{ filterTurno() === 'all' ? 'Todos los Turnos' : 'Turno ' + filterTurno() }}
+            </span>
+          </div>
+        </div>
+
+        @if (selectedCareerDetail(); as selectedCareer) {
+          <div class="space-y-2">
+            <span class="text-xs font-extrabold text-[#795900] block mb-2">
+              {{ selectedCareer }}
+            </span>
+            <div class="max-h-96 overflow-y-auto space-y-2 pr-1">
+              @if (selectedCareerEnrolled().length === 0) {
+                <p class="text-xs text-gray-500 py-6 text-center">
+                  No hay estudiantes matriculados en esta carrera para el turno seleccionado.
+                </p>
+              } @else {
+                @for (m of selectedCareerEnrolled(); track m.id) {
+                  <div
+                    class="p-2.5 rounded-xl bg-[#ebfdf9]/50 border border-[#bec9c5]/30 flex items-center justify-between text-xs gap-2"
+                  >
+                    <div>
+                      <span class="font-bold text-[#0e1e1c] block">{{ m.nombre }}</span>
+                      <span class="text-[11px] text-[#3f4946]">
+                        {{ m.id }} • <strong>{{ getModuloLabel(m) }}</strong> • Turno
+                        {{ getTurno(m.turno) }} • DNI: {{ m.dni }}
+                      </span>
+                    </div>
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                      [class]="
+                        m.estado === 'PAGADO'
+                          ? 'bg-[#dcfce7] text-[#15803d]'
+                          : m.estado === 'PAGO PARCIAL'
+                          ? 'bg-sky-100 text-sky-800'
+                          : 'bg-[#fef9c3] text-[#a16207]'
+                      "
+                    >
+                      {{ m.estado }}
+                    </span>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        } @else {
+          @if (allCareersWithStudents().length === 0) {
+            <p class="text-xs text-gray-500 py-6 text-center">
+              No hay estudiantes matriculados para el turno seleccionado.
+            </p>
+          } @else {
+            <div class="max-h-[540px] overflow-y-auto space-y-4 pr-1">
+              @for (group of allCareersWithStudents(); track group.career.id) {
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-[#795900]">
+                      {{ group.career.nombre }}
+                    </span>
+                    <span class="text-[10px] font-bold text-[#00433b] bg-[#e5f8f3] px-2 py-0.5 rounded-full">
+                      {{ group.count }} inscrito(s)
+                    </span>
+                  </div>
+                  @for (m of group.enrolledList; track m.id) {
+                    <div
+                      class="p-2.5 rounded-xl bg-[#ebfdf9]/50 border border-[#bec9c5]/30 flex items-center justify-between text-xs gap-2"
+                    >
+                      <div>
+                        <span class="font-bold text-[#0e1e1c] block">{{ m.nombre }}</span>
+                        <span class="text-[11px] text-[#3f4946]">
+                          {{ m.id }} • <strong>{{ getModuloLabel(m) }}</strong> • Turno
+                          {{ getTurno(m.turno) }} • DNI: {{ m.dni }}
+                        </span>
+                      </div>
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0"
+                        [class]="
+                          m.estado === 'PAGADO'
+                            ? 'bg-[#dcfce7] text-[#15803d]'
+                            : m.estado === 'PAGO PARCIAL'
+                            ? 'bg-sky-100 text-sky-800'
+                            : 'bg-[#fef9c3] text-[#a16207]'
+                        "
+                      >
+                        {{ m.estado }}
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>

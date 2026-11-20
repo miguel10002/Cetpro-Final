@@ -1,0 +1,204 @@
+<div class="bg-white rounded-2xl p-6 shadow-[0_8px_24px_rgba(0,67,59,0.06)] border border-[#bec9c5]/40 space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#bec9c5]/30">
+    <div>
+      <h3 class="text-base font-extrabold text-[#00433b] flex items-center gap-2">
+        <span class="material-symbols-outlined text-xl">schedule</span>
+        3. Configuración de Turnos de Matrícula (Mañana y Tarde)
+      </h3>
+      <p class="text-xs text-[#3f4946] mt-0.5">
+        Administre los turnos habilitados para la matrícula, sus horarios de clases y vacantes máximas.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openNewTurnoModal()"
+      class="bg-[#00433b] hover:bg-[#0d5c52] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer self-start sm:self-auto shadow-xs"
+    >
+      <span class="material-symbols-outlined text-base">add_circle</span>
+      <span>Agregar Turno</span>
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @for (t of svc.turnosConfig(); track t.id) {
+      <div
+        class="rounded-2xl p-5 border-2 flex flex-col justify-between gap-4"
+        [class]="
+          t.activo
+            ? 'border-[#00433b] bg-[#f4fBF8]'
+            : 'border-[#bec9c5]/50 bg-white opacity-75'
+        "
+      >
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-[#00433b] text-[#ffc641] flex items-center justify-center">
+                <span class="material-symbols-outlined text-xl">
+                  {{ t.nombre.toLowerCase().includes('mañana') ? 'wb_sunny' : 'wb_twilight' }}
+                </span>
+              </div>
+              <div>
+                <h4 class="text-base font-extrabold text-[#00433b]">Turno {{ t.nombre }}</h4>
+                <span class="text-xs text-[#3f4946]">{{ t.modalidad }}</span>
+              </div>
+            </div>
+
+            <span
+              class="text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase"
+              [class]="
+                t.activo
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-red-100 text-red-800'
+              "
+            >
+              {{ t.activo ? 'HABILITADO' : 'DESACTIVADO' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-[#bec9c5]/40 text-xs">
+            <div>
+              <span class="text-[10px] uppercase font-bold text-[#3f4946] block">Horario Oficial</span>
+              <span class="font-extrabold text-[#0e1e1c] mt-0.5 block">{{ t.horario }}</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase font-bold text-[#3f4946] block">Cupo Máximo</span>
+              <span class="font-extrabold text-[#00433b] mt-0.5 block">{{ t.cupoMaximo }} vacantes por aula</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#bec9c5]/30">
+          <button
+            type="button"
+            (click)="toggleTurnoStatus(t)"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            [class]="
+              t.activo
+                ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                : 'bg-emerald-700 text-white hover:bg-emerald-800'
+            "
+          >
+            <span class="material-symbols-outlined text-sm">
+              {{ t.activo ? 'visibility_off' : 'check_circle' }}
+            </span>
+            {{ t.activo ? 'Desactivar Turno' : 'Activar Turno' }}
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="openEditTurnoModal(t)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#e5f8f3] text-[#00433b] hover:bg-[#c8f0e6] flex items-center gap-1 cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-sm">edit</span>
+              Editar Horario
+            </button>
+            <button
+              type="button"
+              (click)="deleteTurno(t)"
+              class="p-1.5 rounded-lg text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer"
+              title="Eliminar turno"
+            >
+              <span class="material-symbols-outlined text-base">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR / EDITAR TURNO -->
+@if (showTurnoModal()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    (click)="showTurnoModal.set(false)"
+  >
+    <div
+      class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="bg-[#00433b] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">
+          {{ isEditingTurno() ? 'Editar Turno de Matrícula' : 'Nuevo Turno de Matrícula' }}
+        </h3>
+        <button
+          type="button"
+          (click)="showTurnoModal.set(false)"
+          class="text-white/80 hover:text-white cursor-pointer"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form (submit)="saveTurno($event)" class="p-6 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Nombre del Turno *</label>
+            <input
+              type="text"
+              [ngModel]="turnoForm().nombre"
+              (ngModelChange)="updateTurnoField('nombre', $event)"
+              name="turNombre"
+              placeholder="Ej. Mañana o Tarde"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              required
+            />
+          </div>
+          <div>
+            <label class="block font-bold text-[#0e1e1c] mb-1">Vacantes por Aula *</label>
+            <input
+              type="number"
+              min="1"
+              [ngModel]="turnoForm().cupoMaximo"
+              (ngModelChange)="updateTurnoField('cupoMaximo', $event)"
+              name="turCupo"
+              class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Horario de Clases *</label>
+          <input
+            type="text"
+            [ngModel]="turnoForm().horario"
+            (ngModelChange)="updateTurnoField('horario', $event)"
+            name="turHorario"
+            placeholder="Ej. 08:00 am - 12:30 pm"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2 font-bold"
+            required
+          />
+        </div>
+
+        <div>
+          <label class="block font-bold text-[#0e1e1c] mb-1">Modalidad y Días</label>
+          <input
+            type="text"
+            [ngModel]="turnoForm().modalidad"
+            (ngModelChange)="updateTurnoField('modalidad', $event)"
+            name="turModalidad"
+            class="w-full bg-[#f4fBF8] border border-[#bec9c5] rounded-lg px-3 py-2"
+          />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#bec9c5]/30">
+          <button
+            type="button"
+            (click)="showTurnoModal.set(false)"
+            class="px-4 py-2 rounded-lg font-bold bg-[#eef5f3] text-[#3f4946] cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-lg font-bold bg-[#00433b] text-white cursor-pointer"
+          >
+            Guardar Turno
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

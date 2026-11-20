@@ -1,0 +1,28 @@
+<div class="min-h-screen flex flex-col bg-[#F7FAF8] text-[#123B37] font-sans selection:bg-[#F4D93F] selection:text-[#123B37]">
+  <!-- Global Toast Feedback Banner -->
+  @if (svc.toastMessage(); as msg) {
+    <div class="fixed bottom-5 right-5 z-50 bg-[#07564F] text-white px-4 py-3 rounded-xl shadow-xl border border-[#14877B] flex items-center gap-3">
+      <span class="material-symbols-outlined text-[#F4D93F]">check_circle</span>
+      <span class="text-xs sm:text-sm font-semibold">{{ msg }}</span>
+    </div>
+  }
+
+  <!-- Main Application Shell -->
+  <div
+    class="flex-1 flex flex-col bg-[#F7FAF8] transition-all duration-300"
+    [class]="getViewportContainerClass()"
+  >
+    @if (!isAuthOrDashboardRoute()) {
+      <app-header />
+    }
+
+    <main class="flex-1 flex flex-col">
+      <router-outlet />
+    </main>
+
+    @if (!isAuthOrDashboardRoute()) {
+      <app-footer />
+      <app-floatingbuttons />
+    }
+  </div>
+</div>

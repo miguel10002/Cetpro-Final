@@ -1,0 +1,232 @@
+<header
+  class="sticky top-0 left-0 right-0 w-full z-40 transition-all duration-200 border-b"
+  [class.bg-white]="!isScrolled()"
+  [class.border-[#123B37]/10]="!isScrolled()"
+  [class.bg-white/95]="isScrolled()"
+  [class.backdrop-blur-md]="isScrolled()"
+  [class.shadow-[0_6px_24px_rgba(7,86,79,0.10)]]="isScrolled()"
+  [class.border-[#14877B]/20]="isScrolled()"
+>
+  <div class="h-18 sm:h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+    <!-- Brand Zone -->
+    <a
+      href="/inicio"
+      (click)="$event.preventDefault(); handleNav('/inicio')"
+      class="flex items-center gap-3 text-left group cursor-pointer whitespace-nowrap shrink-0 rounded-lg py-1"
+      aria-label="CETPRO La Libertad Ayacucho - Ir al inicio"
+    >
+      <img
+        alt="Logotipo oficial del CETPRO La Libertad Ayacucho"
+        class="w-10 h-10 rounded-full object-cover border border-[#14877B]/30 shadow-xs shrink-0"
+        [src]="logo"
+      />
+      <span
+        class="font-heading font-bold text-base sm:text-lg text-[#07564F] tracking-tight group-hover:text-[#14877B] transition-colors whitespace-nowrap"
+      >
+        CETPRO La Libertad
+      </span>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="hidden lg:flex items-center gap-7" aria-label="Navegación principal">
+      <button
+        type="button"
+        (click)="handleNav('/inicio')"
+        class="relative py-2 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        [class.text-[#07564F]]="isRouteActive('inicio')"
+        [class.text-[#123B37]/75]="!isRouteActive('inicio')"
+        [class.hover:text-[#07564F]]="!isRouteActive('inicio')"
+      >
+        Inicio
+        @if (isRouteActive('inicio')) {
+          <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#07564F]"></span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="handleNav('/nosotros')"
+        class="relative py-2 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        [class.text-[#07564F]]="isRouteActive('nosotros')"
+        [class.text-[#123B37]/75]="!isRouteActive('nosotros')"
+        [class.hover:text-[#07564F]]="!isRouteActive('nosotros')"
+      >
+        Nosotros
+        @if (isRouteActive('nosotros')) {
+          <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#07564F]"></span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="handleNav('/carreras')"
+        class="relative py-2 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        [class.text-[#07564F]]="isRouteActive('carreras')"
+        [class.text-[#123B37]/75]="!isRouteActive('carreras')"
+        [class.hover:text-[#07564F]]="!isRouteActive('carreras')"
+      >
+        Carreras
+        @if (isRouteActive('carreras')) {
+          <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#07564F]"></span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="handleNav('/galeria')"
+        class="relative py-2 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        [class.text-[#07564F]]="isRouteActive('galeria')"
+        [class.text-[#123B37]/75]="!isRouteActive('galeria')"
+        [class.hover:text-[#07564F]]="!isRouteActive('galeria')"
+      >
+        Galería
+        @if (isRouteActive('galeria')) {
+          <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#07564F]"></span>
+        }
+      </button>
+
+      <button
+        type="button"
+        (click)="handleNav('/prematricula')"
+        class="relative py-2 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        [class.text-[#07564F]]="isRouteActive('prematricula')"
+        [class.text-[#123B37]/75]="!isRouteActive('prematricula')"
+        [class.hover:text-[#07564F]]="!isRouteActive('prematricula')"
+      >
+        Prematrícula
+        @if (isRouteActive('prematricula')) {
+          <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#07564F]"></span>
+        }
+      </button>
+    </nav>
+
+    <!-- Action Zone -->
+    <div class="hidden lg:flex items-center gap-3 shrink-0">
+      <button
+        type="button"
+        (click)="handleNav('/iniciarsesion')"
+        class="px-3.5 py-2 rounded-lg text-xs font-semibold text-[#123B37]/80 hover:text-[#07564F] hover:bg-[#F7FAF8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+      >
+        Iniciar sesión
+      </button>
+      <button
+        type="button"
+        (click)="handleNav('/matricula')"
+        class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#07564F] hover:bg-[#14877B] text-white font-semibold text-sm shadow-sm transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+      >
+        <span class="material-symbols-outlined text-[18px] text-[#F4D93F]">assignment_turned_in</span>
+        <span>Matricúlate</span>
+      </button>
+    </div>
+
+    <!-- Mobile Actions -->
+    <div class="flex items-center gap-2 lg:hidden">
+      <button
+        type="button"
+        (click)="handleNav('/matricula')"
+        class="px-3.5 py-2 rounded-lg bg-[#07564F] text-white text-xs font-semibold hover:bg-[#14877B] transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+      >
+        Matricúlate
+      </button>
+      <button
+        type="button"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Abrir menú de navegación"
+        class="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#07564F] hover:bg-[#F7FAF8] rounded-xl transition-colors cursor-pointer border border-[#123B37]/10"
+      >
+        <span class="material-symbols-outlined text-2xl">
+          {{ mobileMenuOpen() ? 'close' : 'menu' }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  @if (mobileMenuOpen()) {
+    <div
+      id="mobile-nav-drawer"
+      class="lg:hidden bg-white px-4 py-4 shadow-xl border-t border-[#123B37]/10"
+    >
+      <nav class="flex flex-col gap-1.5" aria-label="Navegación móvil">
+        <button
+          type="button"
+          (click)="handleNav('/inicio')"
+          class="text-left px-4 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          [class.bg-[#F7FAF8]]="isRouteActive('inicio')"
+          [class.text-[#07564F]]="isRouteActive('inicio')"
+          [class.text-[#123B37]]="!isRouteActive('inicio')"
+        >
+          Inicio
+        </button>
+        <button
+          type="button"
+          (click)="handleNav('/nosotros')"
+          class="text-left px-4 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          [class.bg-[#F7FAF8]]="isRouteActive('nosotros')"
+          [class.text-[#07564F]]="isRouteActive('nosotros')"
+          [class.text-[#123B37]]="!isRouteActive('nosotros')"
+        >
+          Nosotros
+        </button>
+        <button
+          type="button"
+          (click)="handleNav('/carreras')"
+          class="text-left px-4 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          [class.bg-[#F7FAF8]]="isRouteActive('carreras')"
+          [class.text-[#07564F]]="isRouteActive('carreras')"
+          [class.text-[#123B37]]="!isRouteActive('carreras')"
+        >
+          Carreras
+        </button>
+        <button
+          type="button"
+          (click)="handleNav('/galeria')"
+          class="text-left px-4 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          [class.bg-[#F7FAF8]]="isRouteActive('galeria')"
+          [class.text-[#07564F]]="isRouteActive('galeria')"
+          [class.text-[#123B37]]="!isRouteActive('galeria')"
+        >
+          Galería
+        </button>
+        <button
+          type="button"
+          (click)="handleNav('/matricula')"
+          class="text-left px-4 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          [class.bg-[#F7FAF8]]="isRouteActive('matricula')"
+          [class.text-[#07564F]]="isRouteActive('matricula')"
+          [class.text-[#123B37]]="!isRouteActive('matricula')"
+        >
+          Matrícula
+        </button>
+        <button
+          type="button"
+          (click)="handleNav('/prematricula')"
+          class="text-left px-4 py-3 rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          [class.bg-[#F7FAF8]]="isRouteActive('prematricula')"
+          [class.text-[#07564F]]="isRouteActive('prematricula')"
+          [class.text-[#123B37]]="!isRouteActive('prematricula')"
+        >
+          Prematrícula
+        </button>
+        <div class="pt-3 mt-1 border-t border-[#123B37]/10 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            (click)="handleNav('/iniciarsesion')"
+            class="text-center py-3 px-4 rounded-xl border border-[#07564F]/25 text-[#07564F] font-semibold text-sm hover:bg-[#F7FAF8] transition-colors cursor-pointer"
+          >
+            Iniciar sesión
+          </button>
+          <button
+            type="button"
+            (click)="handleNav('/matricula')"
+            class="text-center py-3 px-4 rounded-xl bg-[#F4D93F] text-[#123B37] font-bold text-sm hover:bg-[#FFF6BD] transition-colors cursor-pointer"
+          >
+            Matricúlate
+          </button>
+        </div>
+      </nav>
+    </div>
+  }
+</header>

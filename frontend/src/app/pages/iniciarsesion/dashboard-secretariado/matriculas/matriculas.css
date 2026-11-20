@@ -1,0 +1,4 @@
+/* Estilos del componente Matrículas */
+:host {
+  display: block;
+}
