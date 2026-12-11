@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { INSTITUTIONAL_LOGO } from '../../components/header/header';
+import { ImagenesService } from '../../services/imagenes.service';
 import { MatriculaService } from '../../services/matricula.service';
 import {
   AcademicLevel,
@@ -41,6 +42,7 @@ export class CarrerasComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly matriculaService = inject(MatriculaService);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
+  readonly imagenes = inject(ImagenesService);
   readonly logo = INSTITUTIONAL_LOGO;
 
   readonly allCareers: Career[] = OFFICIAL_CAREERS.map((career) => {
@@ -77,7 +79,7 @@ export class CarrerasComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly searchQuery = signal<string>('');
   readonly activeCareer = signal<Career | null>(null);
-  readonly failedImages = signal<Record<string, boolean>>({});
+  readonly failedImages = signal<Record<string, string>>({});
 
   private observer: IntersectionObserver | null = null;
   private isViewReady = false;
@@ -174,8 +176,8 @@ export class CarrerasComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchQuery.set('');
   }
 
-  markImageFailed(id: string): void {
-    this.failedImages.update((prev) => ({ ...prev, [id]: true }));
+  markImageFailed(id: string, url: string): void {
+    this.failedImages.update((prev) => ({ ...prev, [id]: url }));
   }
 
   onEscape(): void {
