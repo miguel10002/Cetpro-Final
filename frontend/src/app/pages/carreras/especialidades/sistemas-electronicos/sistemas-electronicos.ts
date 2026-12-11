@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { INSTITUTIONAL_LOGO } from '../../../../components/header/header';
 import { VideoCardComponent } from '../../../../components/video-card/video-card';
 import { getVideoForCareer } from '../../../../data/videos.data';
+import { ImagenesService } from '../../../../services/imagenes.service';
 import { MatriculaService } from '../../../../services/matricula.service';
 import { type Career, CAREER_SISTEMAS_ELECTRONICOS } from '../../carreras.data';
 
@@ -19,6 +20,7 @@ export { CAREER_SISTEMAS_ELECTRONICOS };
 export class SistemasElectronicosComponent {
   private readonly router = inject(Router);
   private readonly matriculaService = inject(MatriculaService);
+  readonly imagenes = inject(ImagenesService);
   readonly logo = INSTITUTIONAL_LOGO;
   readonly career: Career = CAREER_SISTEMAS_ELECTRONICOS;
   readonly workshopVideo = getVideoForCareer(this.career.id);

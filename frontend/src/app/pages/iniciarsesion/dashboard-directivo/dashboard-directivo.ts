@@ -10,7 +10,9 @@ import { TurnosComponent } from './turnos/turnos';
 import { CostosMatriculaComponent } from './costos-matricula/costos-matricula';
 import { UsuariosAdministrativosComponent } from './usuarios-administrativos/usuarios-administrativos';
 
-export type ConfigSection = 'periodos' | 'carreras' | 'turnos' | 'costos' | 'usuarios';
+import { ImagenesInstitucionalesComponent } from './imagenes/imagenes';
+
+export type ConfigSection = 'periodos' | 'carreras' | 'turnos' | 'costos' | 'usuarios' | 'imagenes';
 
 @Component({
   selector: 'app-dashboard-directivo',
@@ -22,6 +24,7 @@ export type ConfigSection = 'periodos' | 'carreras' | 'turnos' | 'costos' | 'usu
     TurnosComponent,
     CostosMatriculaComponent,
     UsuariosAdministrativosComponent,
+    ImagenesInstitucionalesComponent,
   ],
   templateUrl: './dashboard-directivo.html',
   styleUrl: './dashboard-directivo.css',

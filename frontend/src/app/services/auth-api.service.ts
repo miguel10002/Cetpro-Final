@@ -44,16 +44,15 @@ export class AuthApiService {
     }
   }
 
-  login(usernameOrEmail: string, password: string): Observable<LoginResponse> {
-    const payload = {
+  solicitarToken(usernameOrEmail: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(this.api.baseUrl + '/auth/login', {
       username_or_email: usernameOrEmail.trim(),
-      password: password.trim(),
-    };
+      password,
+    });
+  }
 
-    return this.http
-      .post<LoginResponse>(`${this.api.baseUrl}/auth/login`, payload, {
-        headers: this.api.getHeaders(),
-      })
+  login(usernameOrEmail: string, password: string): Observable<LoginResponse> {
+    return this.solicitarToken(usernameOrEmail, password.trim())
       .pipe(
         tap((res) => {
           this.api.setToken(res.access_token);

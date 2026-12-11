@@ -33,7 +33,7 @@
       <div class="flex items-center justify-center gap-2 flex-wrap mb-10" aria-label="Filtrar fotografías">
         <button type="button" (click)="selectTab('all')" [attr.aria-pressed]="selectedTab() === 'all'"
           class="gallery-filter" [class.gallery-filter-active]="selectedTab() === 'all'">
-          Todas las fotos ({{ allItems.length }})
+          Todas las fotos ({{ allItems().length }})
         </button>
         @for (category of categories; track category.id) {
           <button type="button" (click)="selectTab(category.id)" [attr.aria-pressed]="selectedTab() === category.id"
@@ -49,6 +49,8 @@
             class="gallery-photo" [attr.aria-label]="'Ampliar fotografía: ' + item.title" aria-haspopup="dialog">
             <img [src]="item.image" [alt]="item.title" loading="lazy" decoding="async" width="800" height="600" />
           </button>
+        } @empty {
+          <p class="col-span-full text-center text-sm text-[#3f4946]">No hay fotos publicadas en esta categoría.</p>
         }
       </div>
 

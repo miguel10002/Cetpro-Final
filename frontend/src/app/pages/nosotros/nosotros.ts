@@ -4,11 +4,13 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { INSTITUTIONAL_LOGO } from '../../components/header/header';
+import { ImagenesService } from '../../services/imagenes.service';
 import { DIRECTOR_DATA, DOCENTES_LIST, SECRETARIADO_LIST } from './team.data';
 
 @Component({
@@ -22,10 +24,17 @@ export class NosotrosComponent implements AfterViewInit, OnDestroy {
   private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   readonly logo = INSTITUTIONAL_LOGO;
-  readonly director = DIRECTOR_DATA;
-  readonly secretariado = SECRETARIADO_LIST;
-  readonly docentes = DOCENTES_LIST;
-  readonly failedPhotos = signal<Record<string, boolean>>({});
+  private readonly imagenes = inject(ImagenesService);
+  readonly director = computed(() => this.conFoto(DIRECTOR_DATA));
+  readonly secretariado = computed(() => SECRETARIADO_LIST.map((persona) => this.conFoto(persona)));
+  readonly docentes = computed(() => DOCENTES_LIST.map((persona) => this.conFoto(persona)));
+
+  private conFoto<T extends typeof DIRECTOR_DATA>(persona: T): T {
+    const fotoUrl = this.imagenes.url('nosotros', persona.id, persona.fotoUrl);
+    const fotoEstado = fotoUrl ? 'Disponible' : persona.fotoEstado;
+    return { ...persona, fotoUrl, fotoEstado };
+  }
+  readonly failedPhotos = signal<Record<string, string>>({});
   readonly historyImageFailed = signal(false);
 
   private observer: IntersectionObserver | null = null;
@@ -61,8 +70,8 @@ export class NosotrosComponent implements AfterViewInit, OnDestroy {
     this.observer?.disconnect();
   }
 
-  markPhotoFailed(id: string): void {
-    this.failedPhotos.update((prev) => ({ ...prev, [id]: true }));
+  markPhotoFailed(id: string, url: string): void {
+    this.failedPhotos.update((prev) => ({ ...prev, [id]: url }));
   }
 
   markHistoryImageFailed(): void {

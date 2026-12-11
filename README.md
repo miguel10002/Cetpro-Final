@@ -34,3 +34,12 @@ La URL de API se define como `/api`, por lo que en desarrollo se necesita un pro
 
 ## Seguridad
 El `.env` original fue excluido de este paquete. **No subir secretos al nuevo repositorio.**
+
+## Imágenes del sitio institucional
+
+1. En la base MySQL que usa FastAPI, ejecuta `database/migrations/003_imagenes_institucionales.sql`. Esta migración crea la tabla de imágenes y se puede ejecutar sobre una base existente.
+2. Actualiza las dependencias de `backend/requirements.txt` y reinicia el backend. Angular incluye el proxy local de `/api` a `127.0.0.1:8000`. En el servidor, dirige `/api` a FastAPI desde el mismo origen que sirve Angular.
+3. En el panel de Directorado abre **Configuración institucional → Imágenes del sitio** y verifica una cuenta activa de Dirección registrada en la tabla `usuarios` con el rol `directorado`. El acceso del prototipo por sí solo no habilita la edición de fotos públicas.
+4. Elige **Inicio**, **Nosotros**, **Carreras** o **Galería**. Puedes reemplazar o retirar imágenes en las cuatro secciones y agregar fotos con título y categoría en Galería.
+
+Las imágenes subidas se guardan optimizadas en MySQL y se incluyen al respaldar la base. Se aceptan JPG, PNG y WebP de hasta 5 MB y 24 megapíxeles. Al quitar una foto del personal o de una carrera se conserva la ficha.

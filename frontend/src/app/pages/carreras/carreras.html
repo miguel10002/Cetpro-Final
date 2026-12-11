@@ -186,15 +186,17 @@
                 (click)="openCareerModal(career)"
                 class="w-full h-56 sm:h-64 lg:h-auto lg:w-[42%] shrink-0 relative bg-[#07564F]/10 overflow-hidden cursor-pointer"
               >
-                @if (!failedImages()[career.id]) {
-                  <img
-                    [src]="career.imagen"
-                    [alt]="'Taller de la carrera ' + career.nombre"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                    (error)="markImageFailed(career.id)"
-                    class="w-full h-full lg:absolute lg:inset-0 object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
-                  />
+                @let imagenCarrera = imagenes.url('carreras', career.id, career.imagen);
+                @if (imagenCarrera && failedImages()[career.id] !== imagenCarrera) {
+                    <img
+                      [src]="imagenCarrera"
+                      [alt]="'Taller de la carrera ' + career.nombre"
+                      loading="lazy"
+                      referrerpolicy="no-referrer"
+                      (error)="markImageFailed(career.id, imagenCarrera)"
+                      class="w-full h-full lg:absolute lg:inset-0 object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+
                 } @else {
                   <div
                     class="w-full h-full lg:absolute lg:inset-0 bg-gradient-to-br from-[#07564F] to-[#14877B] flex flex-col items-center justify-center text-white/80 p-6"
@@ -333,12 +335,14 @@
         class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#123B37]/15"
       >
         <div class="relative aspect-[21/9] sm:aspect-[3/1] w-full bg-[#07564F] overflow-hidden">
-          <img
-            [alt]="career.nombre"
-            class="w-full h-full object-cover opacity-65"
-            [src]="career.imagen"
-            referrerpolicy="no-referrer"
-          />
+          @if (imagenes.url('carreras', career.id, career.imagen); as imagenCarrera) {
+            <img
+              [alt]="career.nombre"
+              class="w-full h-full object-cover opacity-65"
+              [src]="imagenCarrera"
+              referrerpolicy="no-referrer"
+            />
+          }
           <div class="absolute inset-0 bg-gradient-to-t from-[#042d29]/85 via-[#042d29]/30 to-transparent"></div>
           <button
             type="button"

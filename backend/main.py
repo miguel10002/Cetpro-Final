@@ -2,6 +2,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base
+from routers.imagenes import router as imagenes_router
 from routers import (
     auth_router,
     matriculas_router,
@@ -37,6 +38,7 @@ app.include_router(estudiantes_router)
 app.include_router(pagos_router)
 app.include_router(configuracion_router)
 app.include_router(reportes_router)
+app.include_router(imagenes_router)
 
 @app.get("/", tags=["🌐 Estado de la API"])
 def root():
